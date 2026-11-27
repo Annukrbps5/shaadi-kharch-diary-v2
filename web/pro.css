@@ -1,0 +1,127 @@
+:root {
+  --brand:#792a45; --brand-deep:#471626; --brand-soft:#faedf0; --brand-border:#e6c6ce;
+  --bg:#f8f4ed; --surface:#fffdfa; --ink:#30232a; --muted:#6c5e61; --line:#eadfd6;
+  --gold:#a66823; --gold-light:#f1cd91; --paper-shadow:0 8px 28px rgb(69 39 27 / 7%);
+}
+[hidden] {display:none !important}
+body {background:var(--bg);color:var(--ink);padding-bottom:calc(88px + env(safe-area-inset-bottom));font-family:Inter,"Nirmala UI","Noto Sans Devanagari",system-ui,sans-serif}
+button,input,select,textarea {font-family:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible {outline:3px solid #a86e26;outline-offset:3px}
+button:disabled {cursor:wait;opacity:.65}
+input,select,textarea {background:#fffdfa;border-color:#d9cdc4;font-size:16px;min-width:0}
+input:focus,select:focus,textarea:focus {box-shadow:0 0 0 3px #792a451c}
+input[readonly] {background:#f4efe8;color:#59494b}
+label {color:#4f3b42}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+body.diary-locked {display:flow-root;min-height:100vh;min-height:100dvh;padding:0;background:radial-gradient(ellipse at 14% 8%,#f0dfcf,transparent 58%),#f8f2e9}
+body.diary-locked > :not(#accountGate):not(#apkDialog):not(script) {display:none !important}
+.account-gate {display:grid;grid-template-columns:1.05fr 1fr;width:min(1000px,calc(100% - 64px));margin:clamp(30px,7vh,100px) auto;border:1px solid #e4d5c7;border-radius:26px;background:#fffaf1;box-shadow:0 24px 75px #562c201a;overflow:hidden}
+.wedding-cover {position:relative;isolation:isolate;min-height:570px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:42px;background:#4b1929 url('wedding-diary.webp') 64% center/cover no-repeat;color:#fff7e9}
+.wedding-cover::before {position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(0deg,#2c0e1de8 0%,#3d192925 52%,transparent 86%)}
+.wedding-cover::after {content:"";position:absolute;inset:16px;border:1px solid #eed09e6e;border-radius:12px;pointer-events:none}
+.cover-mark {display:grid;place-items:center;width:48px;height:48px;border:1px solid #ebc885b3;border-radius:50% 50% 9px 9px;color:#f7dfb1;background:#3d10299c;font:600 26px/1.2 "Nirmala UI",serif}
+.cover-copy h1 {color:#fff8e9;margin:0;font:600 clamp(40px,5.2vw,66px)/1.22 "Noto Serif Devanagari","Nirmala UI",serif;letter-spacing:-.03em}
+.cover-copy p {margin:15px 0 3px;font-size:15px;color:#ffead4}
+.account-sheet {align-self:center;padding:44px clamp(28px,4.7vw,62px)}
+.account-modes {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #daccc1}
+.account-modes button {border:0;background:transparent;color:var(--muted);font-size:15px;font-weight:650;padding:12px 4px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.account-modes [aria-pressed="true"] {color:var(--brand);border-bottom-color:var(--brand)}
+.account-sheet h2 {margin:30px 0 18px;font-size:clamp(24px,3vw,34px);color:var(--brand-deep);line-height:1.35}
+.account-channel {display:inline-flex;border:1px solid #e5d6cd;border-radius:100px;padding:3px;background:#f6eee5;margin:4px 0}
+.account-channel button {min-width:80px;min-height:34px;border:0;border-radius:100px;font-weight:700;color:#695861;background:transparent;cursor:pointer}
+.account-channel [aria-pressed="true"] {background:#fffdf9;color:var(--brand);box-shadow:0 1px 4px #61312533}
+.account-sheet label {margin:14px 0 5px;font-size:13px}
+.account-sheet input {min-height:48px;background:white}
+.account-sheet input::placeholder {color:#887a74}
+.password-wrap {position:relative}
+.password-wrap input {padding-right:72px}
+.password-wrap button {position:absolute;right:4px;top:4px;bottom:4px;min-width:60px;border:0;background:transparent;color:var(--brand);font-weight:700;cursor:pointer}
+#passwordHint {display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+.account-status {color:#963a42;font-size:13px;margin:10px 0 0}
+.account-status:empty {display:none}
+.btn {background:linear-gradient(125deg,#893953,#642139);box-shadow:0 5px 14px #68243b29;color:#fff}
+.btn.secondary {background:#f8efec;border-color:var(--brand-border);color:var(--brand)}
+#accountSubmit {min-height:48px;margin-top:20px}
+.account-link {border:0;background:transparent;color:var(--brand);cursor:pointer;font-size:13px;font-weight:650;text-underline-offset:3px;text-decoration:underline;padding:9px}
+.install-link {display:block;margin:14px auto 0}
+.apk-dialog {width:min(420px,calc(100% - 32px));margin:auto !important;padding:24px}
+.apk-dialog::backdrop {background:#2d1422a8}
+.apk-dialog p {color:var(--muted)}
+.apk-dialog-actions {display:grid;gap:8px}
+.apk-dialog-actions a {display:block;text-align:center;text-decoration:none}
+.apk-dialog-actions button {margin:0}
+header {background:linear-gradient(90deg,#411525f7 0%,#53192ee8 45%,#571d3380 75%,#47152525),#501b2f url('wedding-diary.webp') right 44%/cover no-repeat;border-radius:0 0 26px 26px;padding:calc(22px + env(safe-area-inset-top)) 20px 38px;box-shadow:0 9px 24px #48291e1c}
+.brandmark {background:#fff5df;border-color:#f0c993;border-radius:14px}
+.brandcopy h1 {font-size:clamp(20px,3vw,31px);color:#fff8eb}
+.brandcopy p,.sync-header small {color:#f7e3d9}
+.private-tag {background:#51172aba;border-color:#e9caad80;min-height:38px}
+.sync-header {position:relative;display:flex;align-items:center;gap:10px;margin:12px auto 0;max-width:740px}
+.sync-header small {font-size:12px}
+.panel,.budget-card,.stat {border-color:var(--line);border-radius:16px;box-shadow:var(--paper-shadow)}
+.panel {padding:clamp(15px,2.6vw,23px)}
+h2,.budget-top b,.modal-top h3 {color:var(--brand-deep)}
+.stats {gap:10px}
+.stat.s-borrow,.stat.s-expense,.stat.s-paid,.stat.highlight {background:var(--surface);border-color:var(--line)}
+.stat.s-expense {background:#fff5f2}
+.stat.highlight {background:#fff6e8}
+.stat small {font-size:12px}
+.stat b {font-size:clamp(20px,2.6vw,29px)}
+.budget-card {background:linear-gradient(120deg,#fffaf3,#f5e6d4);border-color:#e8ccab}
+.progress-track,.cat-bar-bg {background:#ecdfd2}
+.progress-fill {background:linear-gradient(90deg,#ce9450,#894059)}
+.booking-forecast {display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin-top:10px;padding-top:8px;border-top:1px solid #e4cbb1;color:#65474c;font-size:12px}
+.booking-forecast b {color:var(--brand-deep)}
+.nav {background:#fffaf5f5;border-color:#e4d5ca;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.nav button {color:#706168;min-height:44px}
+.empty-box,.loanbox,.personcard,.mini-stat,.month-ledger,.sim-box,.toolbar button,.cat-chip,.empty-box button {background:#fffcf7;border-color:#e4d6ca}
+.cat-chip {color:#5c4149}
+.cat-chip.active,.cat-chip:hover {background:var(--brand);color:white}
+.avatar {background:#f7e5e7;color:var(--brand);border-color:#ebcbd2}
+.agenda-head,.record-summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.agenda-head h2 {margin:0}
+.agenda-head select {width:auto;color:var(--brand);font-size:13px;font-weight:650;padding:5px 9px;min-height:38px}
+.agenda-row {display:grid;grid-template-columns:42px minmax(0,1fr) auto 10px;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);padding:10px 0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.agenda-head + div {margin-top:8px}
+.agenda-row small,.agenda-row b,.agenda-row strong {display:block}
+.agenda-row small {font-size:11.5px;color:var(--muted)}
+.agenda-row .red {color:#ac2945}
+.agenda-date {display:grid;justify-items:center;border:1px solid #e8d3c3;background:#f9eee3;border-radius:9px;color:#79462b;padding:3px}
+.agenda-date b {font-size:18px;line-height:1.15}
+.agenda-name {min-width:0;overflow-wrap:anywhere}
+.agenda-amount {text-align:right}
+.agenda-empty {padding:10px 0 2px;font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.record-summary {margin:14px 0 8px;color:var(--muted);font-size:13px}
+.record-summary button,#filteredCsv,.actions button,.actions a {min-height:36px}
+.cloud-actions {display:flex;flex-wrap:wrap;gap:8px}
+.cloud-meta {margin:0 0 12px}
+.toast {background:#431a2b}
+.rowitem .desc,.personhead b,.loanhead b {overflow-wrap:anywhere}
+@media(min-width:900px){
+  main,.brandline,.sync-header {max-width:1000px}
+  header {padding-bottom:42px}
+  .view.active:not(#overview) {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}
+  .view.active:not(#overview)>.panel:first-child {grid-row:span 3}
+  .view.active#overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}
+  #overview>.stats,#overview>.budget-card {grid-column:1/-1}
+  .stat {padding:18px}
+}
+@media(max-width:680px){
+  .account-gate {display:block;width:100%;margin:0;min-height:100vh;min-height:100dvh;border:0;border-radius:0}
+  .wedding-cover {min-height:0;height:clamp(156px,23vh,214px);padding:24px max(24px,calc((100% - 370px)/2));justify-content:center;background-position:67% 49%}
+  .wedding-cover::before {background:linear-gradient(90deg,#341220dd,#47172678 49%,transparent 83%)}
+  .wedding-cover::after {inset:9px;border-radius:8px}
+  .cover-mark {display:none}
+  .cover-copy h1 {font-size:clamp(31px,7.8vw,44px)}
+  .cover-copy p {font-size:12px;margin:6px 0 0}
+  .account-sheet {width:min(100%,430px);margin:auto;padding:16px 23px calc(20px + env(safe-area-inset-bottom))}
+  .account-sheet h2 {margin:18px 0 10px}
+  header {padding-left:14px;padding-right:14px}
+  .brandline {gap:10px}
+}
+@media(max-width:380px){
+  .account-sheet {padding-left:17px;padding-right:17px}
+  .two {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .month-row {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after {animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+@media print {#cloudPanel,.sync-header,.agenda-head select,#resetFilters,#filteredCsv,.account-gate,.apk-dialog {display:none !important}.view.active {display:block !important}}

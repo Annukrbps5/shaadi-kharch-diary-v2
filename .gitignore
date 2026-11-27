@@ -1,0 +1,7 @@
+android/.gradle/
+android/**/build/
+android/local.properties
+.vercel/
+.env*
+*.jks
+*.keystore

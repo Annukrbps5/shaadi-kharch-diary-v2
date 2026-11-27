@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#531b30"><meta name="description" content="शादी का बजट, खर्च, उधार और आने वाले भुगतान एक डायरी में सँभालें।"><title>शादी खर्च डायरी</title>
+<style>
+:root{
+  --brand:#0c4a3e;--brand-deep:#062922;--brand-soft:#e8f4ef;--brand-border:#c4ddd0;
+  --bg:#f1f4f3;--surface:#ffffff;--ink:#111f1a;--muted:#5c6c64;--line:rgba(17,31,26,.08);
+  --red:#be123c;--red-soft:#fff1f2;--red-border:#fecdd3;
+  --green:#047857;--green-soft:#ecfdf5;--green-border:#a7f3d0;
+  --amber:#b45309;--amber-soft:#fffbeb;--amber-border:#fde68a;
+  --indigo:#3730a3;--indigo-soft:#eef2ff;--indigo-border:#c7d2fe;
+  --blue:#1d4ed8;--blue-soft:#eff6ff;--blue-border:#bfdbfe;
+  --gold:#d97706;--gold-light:#f5c469;
+  --shadow-xs:0 1px 2px rgba(10,36,28,.04);
+  --shadow-sm:0 2px 6px rgba(10,36,28,.04),0 10px 24px rgba(10,36,28,.05);
+  --shadow-lg:0 18px 44px rgba(8,28,22,.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse 120% 380px at 50% 0,#dcebe3 0,var(--bg) 65%);
+  color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;
+  padding-bottom:92px;
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum" 1;
+}
+header{
+  background:linear-gradient(140deg,#12574a 0%,#09382f 55%,#05221c 100%);
+  color:#fff;
+  padding:20px 18px 34px;
+  border-radius:0 0 30px 30px;
+  box-shadow:0 14px 36px rgba(6,38,31,.24);
+  position:relative;
+  overflow:hidden;
+}
+header:before{
+  content:"";position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,196,105,.18) 0,transparent 68%);
+  right:-80px;top:-120px;pointer-events:none;
+}
+header:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,196,105,.35),transparent);
+}
+.brandline{display:flex;align-items:center;gap:13px;position:relative;z-index:1;max-width:740px;margin:auto}
+.brandmark{
+  width:52px;height:52px;flex:0 0 52px;border-radius:16px;
+  background:linear-gradient(145deg,#ffffff,#e3efe8);
+  box-shadow:inset 0 2px 3px #fff,0 6px 16px rgba(0,0,0,.26);
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.78);
+}
+.brandmark svg{width:46px;height:46px}
+.brandcopy{min-width:0;flex:1}
+.brandcopy h1{font-size:20px;line-height:1.25;margin:0;font-weight:800;letter-spacing:-.015em}
+.brandcopy p{font-size:12px;color:#cde4da;margin:3px 0 0;line-height:1.35}
+.header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.private-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:650;white-space:nowrap;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+  padding:7px 12px;border-radius:99px;color:#f4fbf7;cursor:pointer;
+  backdrop-filter:blur(8px);transition:background .15s,transform .12s;
+}
+.private-tag:hover{background:rgba(255,255,255,.24)}
+.header-rule{
+  display:flex;align-items:center;gap:8px;margin:14px auto 0;max-width:740px;
+  padding-left:65px;color:#bdd8cc;font-size:11px;font-weight:500;position:relative;z-index:1
+}
+.header-rule span{width:16px;height:1px;background:rgba(255,255,255,.32)}
+.header-rule i{font-style:normal;color:var(--gold-light)}
+
+main{max-width:740px;margin:auto;padding:0 14px 22px}
+h2{
+  font-size:15.5px;font-weight:750;margin:0 0 12px;color:#142820;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;letter-spacing:-.01em
+}
+.h2-left{display:flex;align-items:center;gap:8px}
+.h2-ico{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand);font-size:13px;flex-shrink:0;
+}
+.muted{color:var(--muted)}.small{font-size:12px}
+
+/* Executive KPI Grid */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-20px;position:relative;z-index:2}
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:14px 14px 13px;min-width:0;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .15s;
+}
+.stat:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(10,36,28,.08)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stat-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.stat-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.stat.s-borrow{background:linear-gradient(160deg,#ffffff 35%,var(--indigo-soft) 100%);border-color:var(--indigo-border)}
+.stat.s-borrow .stat-ico{background:#e0e7ff;color:var(--indigo)}
+.stat.s-expense{background:linear-gradient(160deg,#ffffff 35%,var(--red-soft) 100%);border-color:var(--red-border)}
+.stat.s-expense .stat-ico{background:#ffe4e6;color:var(--red)}
+.stat.s-paid{background:linear-gradient(160deg,#ffffff 35%,var(--green-soft) 100%);border-color:var(--green-border)}
+.stat.s-paid .stat-ico{background:#d1fae5;color:var(--green)}
+.stat.highlight{background:linear-gradient(155deg,#fffdf8 20%,var(--amber-soft) 100%);border-color:var(--amber-border)}
+.stat.highlight .stat-ico{background:#fef3c7;color:var(--amber)}
+.stat small{display:block;color:var(--muted);font-size:11.5px;font-weight:650}
+.stat b{font-size:20.5px;display:block;margin-top:7px;overflow-wrap:anywhere;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.02em}
+.stat.s-expense b{color:#9f1239}
+.stat.s-paid b{color:#065f46}
+.stat.highlight b{color:#92400e}
+
+/* Budget Command Card */
+.budget-card{
+  background:linear-gradient(135deg,#ffffff 0%,#f3faf6 100%);
+  border:1px solid var(--brand-border);border-radius:18px;padding:15px 16px;margin-top:13px;box-shadow:var(--shadow-sm);
+}
+.budget-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.budget-btn{
+  border:1px solid var(--brand-border);background:#fff;color:var(--brand);
+  border-radius:99px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;
+  box-shadow:var(--shadow-xs);transition:background .15s;
+}
+.budget-btn:hover{background:var(--brand-soft)}
+.progress-track{height:10px;border-radius:99px;background:#e3ece7;overflow:hidden;margin:9px 0}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#0c4a3e);transition:width .35s ease}
+.progress-fill.warn{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.progress-fill.over{background:linear-gradient(90deg,#f43f5e,#be123c)}
+.budget-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin-top:13px;box-shadow:var(--shadow-sm);
+}
+
+/* Tactile Quick Actions */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{
+  border:1px solid transparent;border-radius:16px;padding:14px 6px;
+  font-weight:750;font-size:12.5px;cursor:pointer;transition:transform .12s,box-shadow .15s;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.quick button.q-borrow{background:linear-gradient(180deg,#f4f6ff,#e6ebff);border-color:#c7d2fe;color:#312e81}
+.quick button.q-expense{background:linear-gradient(180deg,#fff5f6,#ffe4e8);border-color:#fecdd3;color:#9f1239}
+.quick button.q-repay{background:linear-gradient(180deg,#f0fdf7,#d8f8e9);border-color:#a7f3d0;color:#065f46}
+.quick button:hover{box-shadow:0 6px 16px rgba(10,36,28,.09);transform:translateY(-1px)}
+.quick button:active,.btn:active{transform:scale(.98)}
+.quick-ico{
+  width:40px;height:40px;border-radius:12px;background:#fff;
+  display:grid;place-items:center;box-shadow:0 3px 8px rgba(10,36,28,.08);
+}
+.quick-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* Quick Category Chips in Expense */
+.chip-bar{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;margin-bottom:4px;scrollbar-width:none}
+.chip-bar::-webkit-scrollbar{display:none}
+.cat-chip{
+  flex:0 0 auto;border:1px solid #d5e3db;background:#f7fbf8;color:#1c392f;
+  border-radius:99px;padding:6px 12px;font-size:12px;font-weight:650;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.cat-chip.active,.cat-chip:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* Category Analytics Bars */
+.cat-row{padding:9px 0;border-bottom:1px solid #edf2ef}
+.cat-row:last-child{border:0;padding-bottom:2px}
+.cat-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.cat-bar-bg{height:6px;border-radius:99px;background:#edf2ef;overflow:hidden;margin-top:6px}
+.cat-bar-fill{height:100%;border-radius:99px}
+
+label{display:block;font-size:12.5px;font-weight:650;margin:12px 0 5px;color:#33453d}
+input,select,textarea{
+  width:100%;border:1px solid #d4dfda;border-radius:11px;padding:11px 12px;
+  font:inherit;font-size:14.5px;background:#fbfdfc;color:var(--ink);min-height:44px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--brand);background:#fff;
+  box-shadow:0 0 0 3px rgba(12,74,62,.12);
+}
+textarea{min-height:68px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  border:0;border-radius:12px;
+  background:linear-gradient(180deg,#156153,#0c4a3e);
+  color:#fff;font-weight:700;padding:13px 16px;width:100%;margin-top:14px;font-size:14.5px;
+  cursor:pointer;box-shadow:0 5px 14px rgba(12,74,62,.22);transition:filter .15s,transform .12s;
+}
+.btn:hover{filter:brightness(1.05)}
+.btn.secondary{background:#eff5f1;color:var(--brand);border:1px solid #d1e3d8;box-shadow:none}
+.btn.danger{background:var(--red-soft);color:var(--red);border:1px solid var(--red-border);box-shadow:none}
+
+/* Polished Bottom Navigation */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,255,255,.94);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:10;
+  box-shadow:0 -8px 28px rgba(10,36,28,.08);backdrop-filter:blur(18px);
+}
+.nav button{
+  appearance:none;background:transparent;border:0;color:#6c7b74;
+  font:600 11px/1.2 inherit;padding:5px 2px;min-width:0;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .18s,background .18s,transform .15s;
+  position:relative;
+}
+.nav button svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.nav button[data-page="overview"] svg path{fill:currentColor;stroke:currentColor}
+.nav button span{display:block;white-space:nowrap;font-size:11px}
+.nav button.active{color:var(--brand);font-weight:750;background:var(--brand-soft)}
+.nav button.active svg{transform:translateY(-1px);stroke-width:2.1}
+.nav button:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){.nav button,.nav button svg{transition:none}}
+
+.view{display:none}.view.active{display:block;animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.rowitem{padding:12px 2px;border-bottom:1px solid #edf2ef;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rowitem:last-child{border:0}
+.rowitem b{font-size:14px;font-weight:700}
+.rowitem .desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.money{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14.5px}
+.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+
+.pill{display:inline-block;font-size:10.5px;border-radius:99px;padding:2.5px 8px;background:#edf3ef;color:#4a5d53;margin-left:5px;font-weight:650;vertical-align:middle}
+.pill.interest-pill{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-border)}
+.pill.due-pill{background:var(--red-soft);color:var(--red);border:1px solid var(--red-border)}
+.pill.paid-pill{background:var(--green-soft);color:var(--green);border:1px solid var(--green-border)}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions button,.actions a{
+  border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;
+  font-size:11.5px;color:var(--brand);cursor:pointer;font-weight:650;text-decoration:none;
+  transition:background .12s,border-color .12s;
+}
+.actions button:hover,.actions a:hover{background:#f3f8f5;border-color:#c6d9ce}
+
+/* Intentional Empty States */
+.empty-box{
+  text-align:center;padding:18px 12px;border-radius:13px;
+  border:1px dashed #d3e0d9;background:#fafcfb;color:var(--muted);font-size:13px;
+}
+.empty-box button{
+  margin-top:9px;border:1px solid var(--brand-border);background:#fff;color:var(--brand);
+  border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.empty{text-align:center;color:#7f8d86;font-size:13px;padding:20px 6px}
+
+.cust-row{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{
+  width:38px;height:38px;flex:0 0 38px;border-radius:12px;
+  background:linear-gradient(145deg,#e4f1ea,#d0e6da);color:var(--brand);
+  display:grid;place-items:center;font-weight:800;font-size:15px;border:1px solid #c2dbcd;
+}
+.personcard{
+  border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;
+  background:#fcfefd;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s;
+}
+.personcard:hover{border-color:#b6d2c3;box-shadow:0 4px 14px rgba(10,36,28,.06)}
+.clickable-row{cursor:pointer;padding:11px 8px;margin:0 -8px;border-radius:12px;transition:background .15s}
+.clickable-row:hover{background:#f4f9f6}
+.personhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.personhead b{font-size:14.5px}
+
+/* Monthly Interest Ledger Table inside Profile */
+.month-ledger{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fbfdfc;margin:8px 0}
+.month-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;border-bottom:1px solid #edf2ef;font-size:12.5px;
+}
+.month-row:last-child{border:0}
+.month-row.is-paid{background:#f5fbf8}
+.month-row.is-due{background:#fffafa}
+.pay-mini-btn{
+  border:1px solid var(--amber-border);background:var(--amber-soft);color:var(--amber);
+  border-radius:8px;padding:5px 9px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap;
+}
+.pay-mini-btn:hover{background:#fde68a}
+.sim-box{
+  background:#f4f9f6;border:1px solid var(--brand-border);border-radius:13px;
+  padding:11px 12px;margin:10px 0;font-size:12.5px;
+}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar button{
+  border:1px solid var(--line);background:#f9fbfa;border-radius:10px;padding:10px 12px;
+  color:var(--brand);font-weight:650;font-size:12.5px;cursor:pointer;transition:background .12s;
+}
+.toolbar button:hover{background:#edf5f0}
+.loanbox{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#fcfefd}
+.loanbox .loanhead{display:flex;justify-content:space-between;gap:8px}.loanbox b{font-size:14px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.55}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.interest-preview{
+  margin-top:8px;padding:10px 12px;border-radius:11px;
+  background:var(--amber-soft);border:1px solid var(--amber-border);color:#804c0c;
+  font-size:12.5px;line-height:1.55;font-weight:600;
+}
+
+/* Modals & Toast */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(8,26,20,.56);backdrop-filter:blur(5px);
+  z-index:40;display:none;align-items:flex-end;justify-content:center;padding:12px;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  background:#fff;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;
+  border-radius:24px;padding:18px;box-shadow:var(--shadow-lg);
+  animation:slideUp .18s ease-out;
+}
+@keyframes slideUp{from{transform:translateY(16px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.modal-top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:13px;
+}
+.modal-top h3{margin:0;font-size:17.5px;color:var(--brand);font-weight:800}
+.modal-close{
+  border:0;background:#edf3ef;color:var(--ink);width:32px;height:32px;
+  border-radius:50%;font-size:15px;font-weight:700;cursor:pointer;flex:0 0 32px;
+}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.mini-stat{background:#f6faf7;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.mini-stat small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.mini-stat b{font-size:15.5px;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+.cust-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.cust-actions button,.cust-actions a{
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;
+  border-radius:11px;font:700 12.5px/1.2 inherit;cursor:pointer;text-decoration:none;
+  border:1px solid var(--line);background:#fff;color:var(--ink);transition:filter .12s;
+}
+.cust-actions button:hover{filter:brightness(.97)}
+.cust-actions .act-edit{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-border)}
+.cust-actions .act-notify{background:var(--amber-soft);color:var(--amber);border-color:var(--amber-border)}
+.cust-actions .act-call{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-border)}
+.cust-actions .act-del{background:var(--red-soft);color:var(--red);border-color:var(--red-border)}
+.cust-pay-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.cust-pay-bar button{
+  border-radius:11px;padding:10px 8px;font:700 12.5px/1.2 inherit;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-pay-int{background:linear-gradient(180deg,#fffbeb,#fef3c7);color:var(--amber);border:1px solid var(--amber-border)}
+.btn-pay-pri{background:linear-gradient(180deg,#ecfdf5,#d1fae5);color:var(--green);border:1px solid var(--green-border)}
+.notify-box{background:var(--amber-soft);border:1px solid var(--amber-border);border-radius:13px;padding:12px;margin:10px 0;font-size:12px;line-height:1.55}
+.notify-box pre{white-space:pre-wrap;font-family:inherit;margin:7px 0 10px;background:#fff;padding:10px;border-radius:9px;border:1px solid #efe1c4;color:var(--ink)}
+
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-16px);
+  background:#0a322a;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;
+  font-weight:650;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  box-shadow:0 10px 26px rgba(0,0,0,.24);max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:400px){
+  .private-tag{font-size:10px;padding:6px 9px}
+  .brandcopy h1{font-size:17.5px}
+  .brandmark{width:46px;height:46px;flex-basis:46px}
+  .header-rule{padding-left:58px}
+}
+@media print{.nav,.btn,.toolbar,.actions,.header-actions,.modal-backdrop,.toast,.budget-btn,.chip-bar,.empty-box button{display:none!important}body{padding:0;background:white}.panel,.budget-card{break-inside:avoid;box-shadow:none}header{box-shadow:none}}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.modal-backdrop{align-items:center}.cust-actions{grid-template-columns:repeat(4,1fr)}}
+</style><link rel="stylesheet" href="pro.css">
+</head>
+<body class="diary-locked">
+<section id="accountGate" class="account-gate" aria-labelledby="accountTitle">
+ <div class="wedding-cover">
+  <div class="cover-mark" aria-hidden="true">श</div>
+  <div class="cover-copy"><h1>शादी खर्च<br>डायरी</h1><p>बजट, बुकिंग और उधार का हिसाब।</p></div>
+ </div>
+ <div class="account-sheet">
+  <div class="account-modes" role="group" aria-label="अकाउंट विकल्प">
+   <button type="button" id="accountLogin" aria-pressed="true">लॉग इन</button>
+   <button type="button" id="accountToggle" aria-pressed="false">नया अकाउंट</button>
+  </div>
+  <h2 id="accountTitle">अपनी डायरी खोलें</h2>
+  <form id="accountForm">
+   <div id="accountNameRow" hidden><label for="accountName">पूरा नाम</label><input id="accountName" autocomplete="name" maxlength="80" disabled></div>
+   <div class="account-channel" role="group" aria-label="लॉग इन का तरीका">
+    <button type="button" id="accountPhoneToggle" aria-pressed="true">मोबाइल</button>
+    <button type="button" id="accountEmailToggle" aria-pressed="false">ईमेल</button>
+   </div>
+   <div id="accountPhoneRow"><label for="accountPhone">मोबाइल नंबर</label><input id="accountPhone" type="tel" autocomplete="tel" dir="ltr" placeholder="98765 43210" required></div>
+   <div id="accountEmailRow" hidden><label for="accountEmail">ईमेल पता</label><input id="accountEmail" type="email" autocomplete="username" dir="ltr" placeholder="name@gmail.com" maxlength="254" disabled></div>
+   <label for="accountPassword">पासवर्ड</label>
+   <div class="password-wrap"><input id="accountPassword" type="password" autocomplete="current-password" required><button id="passwordReveal" type="button" aria-label="पासवर्ड दिखाएँ" aria-pressed="false">दिखाएँ</button></div>
+   <small id="passwordHint" hidden>कम से कम 8 अक्षर रखें।</small>
+   <div id="confirmPasswordRow" hidden><label for="confirmPassword">पासवर्ड फिर लिखें</label><input id="confirmPassword" type="password" autocomplete="new-password" disabled></div>
+   <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
+   <button id="accountSubmit" class="btn" type="submit">लॉग इन करें</button>
+  </form>
+  <button type="button" class="account-link install-link" data-open-apk hidden>Android ऐप डाउनलोड करें <span aria-hidden="true">↓</span></button>
+ </div>
+</section>
+<dialog id="apkDialog" class="apk-dialog panel" aria-labelledby="apkTitle">
+ <h2 id="apkTitle">Android ऐप डाउनलोड करें</h2>
+ <p>शादी खर्च डायरी अपने Android फोन पर इस्तेमाल करें।</p>
+ <div class="apk-dialog-actions">
+  <a class="btn" href="shaadi-kharch-diary.apk" download>APK डाउनलोड करें</a>
+  <form method="dialog"><button class="btn secondary" type="submit">अभी नहीं</button></form>
+ </div>
+</dialog>
+<header>
+ <div class="brandline">
+  <div class="brandmark" aria-label="शादी खर्च डायरी लोगो">
+   <svg viewBox="0 0 80 80" role="img" aria-label="खाता-बही और सिक्का">
+    <defs>
+     <linearGradient id="goldFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9a94f"/><stop offset="1" stop-color="#9c6824"/></linearGradient>
+     <linearGradient id="bookFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d7e8df"/></linearGradient>
+     <linearGradient id="coverFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a44562"/><stop offset="1" stop-color="#571c34"/></linearGradient>
+    </defs>
+    <ellipse cx="40" cy="69" rx="27" ry="5" fill="#092f28" opacity=".34"/>
+    <path d="M13 20Q13 16 18 17L39 22V61L18 56Q13 55 13 50Z" fill="url(#coverFace)" stroke="#092f28" stroke-width="1.5"/>
+    <path d="M40 22L62 16Q67 15 67 20V50Q67 55 62 56L40 62Z" fill="url(#bookFace)" stroke="#b7d0c4" stroke-width="1.5"/>
+    <path d="M39 22V62" stroke="#d3e4dc" stroke-width="3"/>
+    <path d="M19 27L33 30M19 34L33 37M19 41L33 44" stroke="#b8d9cb" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M47 29L59 26M47 36L59 33M47 43L57 41" stroke="#8aa99b" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="55" cy="16" r="14" fill="#6b471b" opacity=".4"/>
+    <circle cx="54" cy="14" r="13" fill="url(#goldFace)" stroke="#fff0bd" stroke-width="1.5"/>
+    <circle cx="54" cy="14" r="9.5" fill="none" stroke="#9b6b2c" stroke-width="1"/>
+    <path d="M50 9h8M50 12h8M51 9c6 0 6 7-1 7l7 6" fill="none" stroke="#80551f" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M14 20Q15 17 19 18L39 23V27L19 22Q15 21 14 24Z" fill="#fff" opacity=".22"/>
+   </svg>
+  </div>
+  <div class="brandcopy"><h1>शादी खर्च डायरी</h1><p id="diaryGreeting">आपकी शादी का हिसाब</p></div>
+  <div class="header-actions">
+   <button type="button" class="private-tag" onclick="go('records')" title="पूरा हिसाब व बैकअप">हिसाब / बैकअप</button>
+  </div>
+ </div>
+ <div class="sync-header">
+  <button type="button" class="private-tag" id="diaryRefresh">↻ रिफ्रेश</button>
+  <small id="diaryRefreshStatus" role="status"></small>
+ </div>
+</header>
+<main>
+<section id="overview" class="view active">
+ <!-- 1. Executive KPI Strip -->
+ <div class="stats">
+  <div class="stat s-borrow">
+   <div class="stat-head"><small>कुल उधार (मूलधन)</small><span class="stat-ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+   <b id="sBorrow">₹0</b>
+  </div>
+  <div class="stat s-expense">
+   <div class="stat-head"><small>कुल शादी खर्च</small><span class="stat-ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div>
+   <b id="sExpense">₹0</b>
+  </div>
+  <div class="stat s-paid">
+   <div class="stat-head"><small>अब तक लौटाया</small><span class="stat-ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+   <b id="sPaid">₹0</b>
+  </div>
+  <div class="stat highlight">
+   <div class="stat-head"><small>अभी बाकी उधार</small><span class="stat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+   <b id="sDue">₹0</b>
+   <small id="sInterestNote" style="color:var(--amber);margin-top:4px;display:none"></small>
+  </div>
+ </div>
+
+ <!-- 2. Wedding Budget Command Card -->
+ <section class="budget-card" id="budgetCard">
+  <div class="budget-top">
+   <b style="font-size:14.5px;color:var(--brand)">🎯 शादी बजट ट्रैकर</b>
+   <button type="button" class="budget-btn" onclick="openBudgetModal()">बजट सेट करें</button>
+  </div>
+  <div id="budgetContent"></div>
+ </section>
+
+ <!-- 3. Quick Actions -->
+ <section class="panel">
+  <h2><span class="h2-left"><span class="h2-ico">⚡</span>त्वरित एंट्री करें</span></h2>
+  <div class="quick">
+   <button class="q-borrow" onclick="go('borrow')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+    <span>उधार लिया</span>
+   </button>
+   <button class="q-expense" onclick="go('expense')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
+    <span>खर्च जोड़ें</span>
+   </button>
+   <button class="q-repay" onclick="go('repay')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2-5.1L20 7"/></svg></span>
+    <span>पैसे लौटाए</span>
+   </button>
+  </div>
+ </section>
+
+ <section class="panel agenda-panel" aria-labelledby="agendaTitle">
+  <div class="agenda-head"><h2 id="agendaTitle">भुगतान कैलेंडर</h2><label for="agendaRange" class="sr-only">भुगतान की अवधि</label><select id="agendaRange"><option value="7">अगले 7 दिन</option><option value="30" selected>अगले 30 दिन</option><option value="all">सभी तारीखें</option></select></div>
+  <div id="paymentAgenda"></div>
+ </section>
+
+ <!-- 4. Actionable Pending Vendor Bills -->
+ <section class="panel" id="pendingVendorPanel" style="display:none">
+  <h2><span class="h2-left"><span class="h2-ico" style="background:var(--red-soft);color:var(--red)">🧾</span>दुकानदार / कारीगर का बाकी</span><span class="pill due-pill" id="pendingVendorTotal">₹0</span></h2>
+  <div id="pendingVendorList"></div>
+ </section>
+
+ <!-- 5. Expense Analytics -->
+ <section class="panel">
+  <h2><span class="h2-left"><span class="h2-ico">📊</span>शादी खर्च का ब्योरा</span></h2>
+  <div id="categorySummary"></div>
+ </section>
+
+ <!-- 6. Customer Ledger -->
+ <section class="panel">
+  <h2><span class="h2-left"><span class="h2-ico">👥</span>किसका कितना उधार बाकी?</span></h2>
+  <p class="note" style="margin:-6px 0 8px">प्रोफाइल खोलकर मासिक ब्याज (Paid/Due), भुगतान, मॉडिफाई, कॉल और नोटिफिकेशन देखें।</p>
+  <div id="personSummary"></div>
+ </section>
+
+ <!-- 7. Active Bank / Finance EMIs -->
+ <section class="panel">
+  <h2><span class="h2-left"><span class="h2-ico">🏦</span>EMI / लोन की स्थिति</span></h2>
+  <div id="emiOverview"></div>
+ </section>
+
+ <!-- 8. Recent Activity -->
+ <section class="panel">
+  <h2><span class="h2-left"><span class="h2-ico">🕒</span>हाल की एंट्री</span></h2>
+  <div id="recent"></div>
+ </section>
+</section>
+
+<section id="borrow" class="view">
+ <section class="panel"><h2><span class="h2-left">🤝 उधार का पैसा जोड़ें</span></h2>
+ <form id="borrowForm">
+  <label for="bLender">उधार देने वाला चुनें</label>
+  <select id="bLender"><option value="">+ नया कस्टमर</option></select>
+  <label>किससे उधार लिया? (नाम) *</label><input id="bName" required placeholder="जैसे: रमेश कुमार">
+  <div class="two"><div><label>मोबाइल नंबर</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></div><div><label>कितना उधार? (₹) *</label><input id="bAmount" type="number" min="1" step=".01" required placeholder="रकम"></div></div>
+  <div class="two"><div><label>तारीख</label><input id="bDate" type="date" required></div><div><label>वापसी की तारीख (वैकल्पिक)</label><input id="bDueDate" type="date"></div></div>
+  <label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label>
+  <input id="bInterest" type="number" min="0" step="0.01" placeholder="जैसे: 5 (बिना ब्याज के लिए खाली छोड़ें)">
+  <div id="bInterestPreview" class="interest-preview" style="display:none"></div>
+  <label>नोट / शर्त</label><textarea id="bNote" placeholder="जैसे बिना ब्याज, या 5% मासिक ब्याज पर"></textarea>
+  <button class="btn">उधार सेव करें</button>
+ </form></section>
+ <section class="panel"><h2><span class="h2-left">📒 उधार देने वाले लोग</span></h2><p class="note" style="margin:-6px 0 8px">किसी भी कस्टमर पर क्लिक करके हर महीने का ब्याज, भुगतान, मॉडिफाई, कॉल या डिलीट करें।</p><div id="lenders"></div></section>
+</section>
+
+<section id="expense" class="view">
+ <section class="panel"><h2><span class="h2-left">🧾 शादी का खर्च जोड़ें</span></h2>
+ <div class="chip-bar" id="quickCatChips" aria-label="जल्दी कैटेगरी चुनें"></div>
+ <form id="expenseForm">
+  <label>किस काम में खर्च किया? *</label>
+  <select id="eCategory">
+   <option>🍽️ कैटरिंग / हलवाई / खाना-पीना</option>
+   <option>⛺ टेंट / पंडाल / स्टेज सजावट</option>
+   <option>💡 लाइट / जनरेटर / फूल सजावट</option>
+   <option>👗 दुल्हा-दुल्हन कपड़े / लहंगा-शेरवानी</option>
+   <option>💍 सोना / चाँदी / गहने (ज्वेलरी)</option>
+   <option>🏛️ मैरिज हॉल / गार्डन / धर्मशाला</option>
+   <option>📸 फोटोग्राफी / वीडियोग्राफी</option>
+   <option>🚗 गाड़ी / बस / बारात यात्रा</option>
+   <option>🥁 बैंड / बाजा / डीजे / घोड़ी-बग्गी</option>
+   <option>🎁 गिफ्ट / शगुन / विदाई / नेग</option>
+   <option>🪔 पूजा / पंडित जी / हल्दी-मेहंदी रस्म</option>
+   <option>🛋️ घर का सामान / फर्नीचर / इलेक्ट्रॉनिक्स</option>
+   <option>💌 शादी कार्ड छपाई / मिठाई डिब्बे</option>
+   <option>💄 ब्यूटी पार्लर / मेहंदी आर्टिस्ट</option>
+   <option>🏨 मेहमान ठहराव / होटल / कमरे</option>
+   <option>🧃 पानी / कोल्ड ड्रिंक / चाय-नाश्ता</option>
+   <option value="__custom__">➕ नई / कस्टम कैटेगरी लिखें</option>
+  </select>
+  <div id="eCustomCatWrap" style="display:none">
+   <label>कस्टम खर्च का नाम लिखें *</label>
+   <input id="eCustomCategory" placeholder="जैसे: आतिशबाजी, स्वागत गेट, सिक्योरिटी">
+  </div>
+  <div class="two">
+   <div><label>अभी कितना दिया? (₹) *</label><input id="eAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
+   <div><label>तारीख</label><input id="eDate" type="date" required></div>
+  </div>
+  <div class="two">
+   <div><label>भुगतान स्थिति</label><select id="ePayStatus"><option value="full">पूरा भुगतान</option><option value="advance">एडवांस / बयाना (बाकी है)</option></select></div>
+   <div id="ePendingWrap" hidden><label for="ePending">बाकी देना है (₹)</label><input id="ePending" type="number" min=".01" step=".01" placeholder="बकाया रकम" disabled></div>
+  </div>
+  <div id="vendorDueWrap" hidden><label for="vendorDue">बाकी बिल की तारीख (वैकल्पिक)</label><input id="vendorDue" type="date" disabled></div>
+  <label>किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
+  <label>विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
+  <button class="btn">खर्च सेव करें</button>
+ </form></section>
+ <section class="panel"><h2><span class="h2-left">खर्च की लिस्ट</span></h2><div id="expenseList"></div></section>
+</section>
+
+<section id="loan" class="view">
+ <section class="panel"><h2><span class="h2-left">🏦 नया बैंक / फाइनेंस लोन जोड़ें</span></h2>
+ <form id="loanForm">
+  <label>बैंक / फाइनेंस कंपनी का नाम *</label><input id="lBank" required placeholder="जैसे SBI, HDFC, फाइनेंस कंपनी">
+  <label>लोन किस काम के लिए? *</label><input id="lPurpose" required placeholder="जैसे शादी खर्च, पर्सनल लोन">
+  <div class="two"><div><label>कुल लोन रकम (₹) *</label><input id="lPrincipal" type="number" min="1" required placeholder="लोन रकम"></div><div><label>हर महीने EMI (₹) *</label><input id="lEmi" type="number" min="1" required placeholder="मासिक EMI"></div></div>
+  <div class="two"><div><label>लोन मिलने की तारीख</label><input id="lStart" type="date" required></div><div><label>पहली EMI की तारीख</label><input id="lFirstDue" type="date" required></div></div>
+  <div class="two"><div><label>कुल EMI / अवधि (महीने)</label><input id="lTenure" type="number" min="1" placeholder="जैसे 36"></div><div><label>ब्याज दर (% सालाना, वैकल्पिक)</label><input id="lRate" type="number" min="0" step=".01" placeholder="जैसे 12"></div></div>
+  <label>लोन अकाउंट के आखिरी 4 अंक (वैकल्पिक)</label><input id="lAccount" maxlength="4" inputmode="numeric" placeholder="सिर्फ आखिरी 4 अंक">
+  <label>नोट</label><textarea id="lNote" placeholder="कोई जरूरी जानकारी"></textarea>
+  <button class="btn">लोन सेव करें</button>
+ </form></section>
+ <section class="panel"><h2><span class="h2-left">🔔 EMI रिमाइंडर</span></h2><p class="note">रिमाइंडर चालू करने पर वेबसाइट खुली रहने के दौरान EMI की तारीख पर सूचना मिलेगी। वेबसाइट खोलने पर भी आने वाली / लेट EMI दिखाई देगी।</p>
+ <button class="btn secondary" id="notifyBtn" type="button">🔔 नोटिफिकेशन की अनुमति दें</button><div id="notifyStatus" class="note" style="margin-top:8px"></div></section>
+ <section class="panel"><h2><span class="h2-left">मेरे लोन और EMI</span></h2><div id="loanList"></div></section>
+</section>
+
+<section id="repay" class="view">
+ <section class="panel"><h2><span class="h2-left">💸 उधार / ब्याज वापस किया</span></h2>
+ <form id="repayForm">
+  <label>किसको पैसे लौटाए? *</label><select id="rPerson" required><option value="">पहले उधार देने वाला चुनें</option></select>
+  <div class="two">
+   <div><label>किस मद में भुगतान? *</label><select id="rType"><option value="principal">मूलधन वापसी</option><option value="interest">ब्याज भुगतान</option></select></div>
+   <div><label>कितना लौटाया? (₹) *</label><input id="rAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
+  </div>
+  <div class="two">
+   <div><label>किस तारीख को?</label><input id="rDate" type="date" required></div>
+   <div><label>भुगतान का तरीका</label><select id="rMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
+  </div>
+  <label>नोट / UTR नंबर (वैकल्पिक)</label><input id="rNote" placeholder="भुगतान की जानकारी">
+  <button class="btn">वापसी सेव करें</button>
+ </form></section>
+ <section class="panel"><h2><span class="h2-left">वापसी का रिकॉर्ड</span></h2><div id="repayList"></div></section>
+</section>
+
+<section id="records" class="view">
+ <section class="panel"><h2><span class="h2-left">📚 पूरा हिसाब</span></h2>
+  <label for="search">हिसाब खोजें</label><input id="search" type="search" placeholder="नाम, मोबाइल, दुकानदार या नोट">
+  <label for="typeFilter">एंट्री का प्रकार</label><select id="typeFilter"><option value="all">सभी रिकॉर्ड</option><option value="borrow">उधार लिया</option><option value="expense">शादी खर्च</option><option value="repay">सभी वापसी और EMI</option><option value="emi">सिर्फ़ बैंक EMI</option></select>
+  <div class="two"><div><label for="recordFrom">इस तारीख से</label><input type="date" id="recordFrom"></div><div><label for="recordTo">इस तारीख तक</label><input type="date" id="recordTo"></div></div>
+  <div class="record-summary"><span id="recordCount" role="status"></span><button type="button" id="resetFilters" class="budget-btn" hidden>फ़िल्टर हटाएँ</button></div>
+  <button id="filteredCsv" type="button" class="budget-btn" hidden>चुना हुआ हिसाब CSV में लें</button>
+  <div id="allRecords"></div>
+ </section>
+ <section class="panel" id="cloudPanel">
+ <h2>क्लाउड बैकअप</h2>
+ <button type="button" class="account-link" data-open-apk hidden>Android APK डाउनलोड करें</button>
+ <p class="note cloud-meta" id="cloudStatus" role="status">क्लाउड सेटअप जाँचा जा रहा है…</p>
+ <div class="toolbar cloud-actions" id="cloudActions" hidden>
+  <button id="cloudSave">अभी सिंक करें</button>
+  <button id="cloudLoad">क्लाउड से वापस लाएँ</button>
+  <button id="cloudLogout">साइन आउट</button>
+ </div>
+ </section>
+ <section class="panel"><h2><span class="h2-left">🛡️ बैकअप और डेटा</span></h2><div class="toolbar">
+  <button id="csvBtn">CSV / Excel रिपोर्ट</button><button id="backupBtn">बैकअप डाउनलोड</button><button id="restoreBtn">बैकअप वापस लाएँ</button><button id="printBtn">प्रिंट रिपोर्ट</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
+ </div><p class="note">इसी अकाउंट से दूसरे डिवाइस पर लॉग इन करके सिंक किया हुआ हिसाब खोलें। पूरी डायरी की एक कॉपी के लिए बैकअप डाउनलोड करें।</p>
+ <hr><button class="btn secondary" id="clearBtn">सारा डेटा मिटाएँ</button></section>
+</section>
+</main>
+
+<!-- Customer Detail & Action Modal -->
+<div id="customerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+ <div class="modal-card" id="customerModalCard"></div>
+</div>
+
+<!-- Generic Action / Edit / Confirm Modal -->
+<div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+ <div class="modal-card" id="appModalCard"></div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<nav class="nav" aria-label="मुख्य नेविगेशन">
+ <button class="active" data-page="overview" aria-label="ओवरव्यू">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.5l8.5 7.1v9a1.4 1.4 0 0 1-1.4 1.4h-4.8v-6.2H9.7V21H4.9a1.4 1.4 0 0 1-1.4-1.4z"/></svg><span>होम</span>
+ </button>
+ <button data-page="borrow" aria-label="उधार">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M12 8v8M8 12h8"/></svg><span>उधार</span>
+ </button>
+ <button data-page="expense" aria-label="खर्च">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span>खर्च</span>
+ </button>
+ <button data-page="loan" aria-label="EMI और लोन">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M2 18h20"/></svg><span>EMI/लोन</span>
+ </button>
+ <button data-page="repay" aria-label="वापसी">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2-5.1L20 7"/></svg><span>वापसी</span>
+ </button>
+</nav>
+<script>
+const LEGACY_KEY='shaadiDiaryMobile_v2';
+let KEY=LEGACY_KEY, db={people:[],entries:[],loans:[],budget:0};
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+['bDate','eDate','rDate'].forEach(id=>$(id).value=today());
+let activeCustomerId=null,toastTimer=null;
+
+const BAR_COLORS=['#0f766e','#be123c','#b45309','#4338ca','#047857','#7c3aed','#0369a1','#c2410c'];
+const QUICK_CATS=[
+ {label:'🍽️ हलवाई/खाना',val:'🍽️ कैटरिंग / हलवाई / खाना-पीना'},
+ {label:'⛺ टेंट/स्टेज',val:'⛺ टेंट / पंडाल / स्टेज सजावट'},
+ {label:'💍 गहने',val:'💍 सोना / चाँदी / गहने (ज्वेलरी)'},
+ {label:'👗 कपड़े',val:'👗 दुल्हा-दुल्हन कपड़े / लहंगा-शेरवानी'},
+ {label:'🏛️ मैरिज हॉल',val:'🏛️ मैरिज हॉल / गार्डन / धर्मशाला'},
+ {label:'📸 फोटो/वीडियो',val:'📸 फोटोग्राफी / वीडियोग्राफी'},
+ {label:'🚗 गाड़ी/यात्रा',val:'🚗 गाड़ी / बस / बारात यात्रा'},
+ {label:'🥁 डीजे/बैंड',val:'🥁 बैंड / बाजा / डीजे / घोड़ी-बग्गी'},
+ {label:'🎁 शगुन/नेग',val:'🎁 गिफ्ट / शगुन / विदाई / नेग'},
+ {label:'🪔 पूजा/रस्म',val:'🪔 पूजा / पंडित जी / हल्दी-मेहंदी रस्म'},
+ {label:'💌 कार्ड',val:'💌 शादी कार्ड छपाई / मिठाई डिब्बे'},
+ {label:'💄 पार्लर/मेहंदी',val:'💄 ब्यूटी पार्लर / मेहंदी आर्टिस्ट'}
+];
+
+function renderQuickCatChips(){
+ $('quickCatChips').innerHTML=QUICK_CATS.map(c=>`<button type="button" class="cat-chip" onclick="pickQuickCat('${esc(c.val)}')">${esc(c.label)}</button>`).join('');
+}
+window.pickQuickCat=val=>{
+ $('eCategory').value=val;
+ $('eCustomCatWrap').style.display='none';
+ document.querySelectorAll('.cat-chip').forEach(ch=>ch.classList.toggle('active',$('eCategory').value===val&&ch.textContent.includes(val.split(' ')[0])));
+ $('eAmount').focus();
+};
+$('eCategory').addEventListener('change',()=>{
+ $('eCustomCatWrap').style.display=$('eCategory').value==='__custom__'?'block':'none';
+});
+function toggleVendorFields(){
+ const advance=$('ePayStatus').value==='advance';
+ $('ePendingWrap').hidden=$('vendorDueWrap').hidden=!advance;
+ $('ePending').disabled=$('vendorDue').disabled=!advance;
+ $('ePending').required=advance;
+ if(!advance){$('ePending').value='';$('vendorDue').value='';}
+}
+$('ePayStatus').addEventListener('change',toggleVendorFields);
+
+function showToast(msg){
+ const t=$('toast');
+ t.textContent=msg;
+ t.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){alert('डिवाइस पर सेव नहीं हुआ। पेज बंद करने से पहले फाइल बैकअप डाउनलोड करें।');}
+ render();
+ if(activeCustomerId)renderCustomerModal(activeCustomerId);
+ window.scheduleDiarySync?.();
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(name){const s=String(name||'').trim();return s?s.charAt(0).toUpperCase():'?'}
+function addMonthsIso(iso,m){
+ const d=new Date(iso+'T12:00:00');
+ const day=d.getDate();
+ d.setDate(1);
+ d.setMonth(d.getMonth()+m);
+ d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+function calcInterest(amount,rate,startDate,asOfDate){
+ const p=Number(amount||0),r=Number(rate||0);
+ if(p<=0||r<=0||!startDate)return{rate:0,monthly:0,months:0,days:0,total:0};
+ const monthly=Math.round(p*(r/100)*100)/100;
+ const start=new Date(startDate+'T00:00:00');
+ const end=new Date((asOfDate||today())+'T00:00:00');
+ if(isNaN(start.getTime())||isNaN(end.getTime())||end<=start){
+  return{rate:r,monthly,months:0,days:0,total:0};
+ }
+ let months=(end.getFullYear()-start.getFullYear())*12+(end.getMonth()-start.getMonth());
+ const asDate=value=>new Date(value+'T12:00:00Z');
+ const endIso=asOfDate||today();
+ if(addMonthsIso(startDate,months)>endIso)months--;
+ const days=Math.round((asDate(endIso)-asDate(addMonthsIso(startDate,months)))/86400000);
+ const effectiveMonths=months+(days/30);
+ const total=Math.round((p*(r/100)*effectiveMonths)*100)/100;
+ return{rate:r,monthly,months,days,total};
+}
+function calcEntryInterest(x,asOfDate){
+ if(!x||x.type!=='borrow'||!(Number(x.interestRate)>0))return{rate:0,monthly:0,months:0,days:0,total:0};
+ return calcInterest(x.amount,x.interestRate,x.date,asOfDate||today());
+}
+
+function personStats(pid){
+ const borrows=db.entries.filter(x=>x.personId===pid&&x.type==='borrow');
+ const repays=db.entries.filter(x=>x.personId===pid&&x.type==='repay');
+ const principal=borrows.reduce((a,x)=>a+Number(x.amount||0),0);
+ const interest=Math.round(borrows.reduce((a,x)=>a+calcEntryInterest(x).total,0)*100)/100;
+ const interestPaid=Math.round(repays.filter(x=>x.repayType==='interest').reduce((a,x)=>a+Number(x.amount||0),0)*100)/100;
+ const principalPaid=Math.round(repays.filter(x=>x.repayType!=='interest').reduce((a,x)=>a+Number(x.amount||0),0)*100)/100;
+ const paid=Math.round((interestPaid+principalPaid)*100)/100;
+ const interestDue=Math.max(0,Math.round((interest-interestPaid)*100)/100);
+ const principalDue=Math.max(0,Math.round((principal-principalPaid)*100)/100);
+ const due=Math.round((principalDue+interestDue)*100)/100;
+ const hasInterest=borrows.some(x=>Number(x.interestRate)>0);
+ return{principal,interest,interestPaid,principalPaid,paid,interestDue,principalDue,due,hasInterest};
+}
+
+/* Build Month-by-Month Interest Schedule (Paid vs Due) for a customer */
+function buildMonthlyInterestSchedule(pid){
+ const borrows=db.entries.filter(x=>x.personId===pid&&x.type==='borrow'&&Number(x.interestRate)>0)
+  .sort((a,b)=>a.date.localeCompare(b.date));
+ if(!borrows.length)return[];
+ const ps=personStats(pid);
+ let pool=ps.interestPaid;
+ const rows=[];
+ borrows.forEach(b=>{
+  const ii=calcEntryInterest(b);
+  for(let m=1;m<=ii.months;m++){
+   const from=addMonthsIso(b.date,m-1);
+   const to=addMonthsIso(b.date,m);
+   const amt=ii.monthly;
+   const paid=Math.min(amt,Math.max(0,Math.round(pool*100)/100));
+   pool=Math.max(0,Math.round((pool-paid)*100)/100);
+   const due=Math.max(0,Math.round((amt-paid)*100)/100);
+   rows.push({label:`माह ${m}`,period:`${from} → ${to}`,rate:b.interestRate,amt,paid,due,isPartialDay:false});
+  }
+  if(ii.days>0){
+   const partialAmt=Math.round((ii.monthly*(ii.days/30))*100)/100;
+   if(partialAmt>0){
+    const from=addMonthsIso(b.date,ii.months);
+    const paid=Math.min(partialAmt,Math.max(0,Math.round(pool*100)/100));
+    pool=Math.max(0,Math.round((pool-paid)*100)/100);
+    const due=Math.max(0,Math.round((partialAmt-paid)*100)/100);
+    rows.push({label:`चालू माह (${ii.days} दिन)`,period:`${from} → ${today()}`,rate:b.interestRate,amt:partialAmt,paid,due,isPartialDay:true});
+   }
+  }
+ });
+ return rows;
+}
+
+function sums(){
+ let borrow=0,interest=0,expense=0,paid=0;
+ db.entries.forEach(x=>{
+  if(x.type==='borrow'){borrow+=Number(x.amount||0);interest+=calcEntryInterest(x).total;}
+  else if(x.type==='expense')expense+=Number(x.amount||0);
+  else if(x.type==='repay'&&x.personId) paid+=Number(x.amount||0);
+ });
+ interest=Math.round(interest*100)/100;
+ return{borrow,interest,expense,paid,due:db.people.reduce((sum,p)=>sum+personStats(p.id).due,0)};
+}
+function balance(pid){return personStats(pid).due}
+function typeName(t,rt){if(t==='repay')return rt==='interest'?'ब्याज भुगतान':'मूलधन वापसी';return{borrow:'उधार लिया',expense:'खर्च',repay:'वापस किया'}[t]}
+
+function itemHtml(x){
+ let p=db.people.find(p=>p.id===x.personId);
+ let title=x.method==='बैंक EMI'?'बैंक EMI':x.type==='borrow'?(p?.name||'उधार'):x.type==='repay'?(p?.name||'वापसी'):x.category;
+ let ii=calcEntryInterest(x);
+ let interestBadge=ii.rate>0?`<span class="pill interest-pill">${ii.rate}%/माह · ब्याज +${fmt(ii.total)}</span>`:'';
+ let repayBadge=x.type==='repay'&&x.repayType==='interest'?`<span class="pill paid-pill">ब्याज जमा</span>`:'';
+ let pendingAmt=Number(x.pendingAmount||0);
+ let pendingBadge=x.type==='expense'&&pendingAmt>0?`<span class="pill due-pill">एडवांस · ${fmt(pendingAmt)} बाकी</span>`:'';
+ let interestDesc=ii.rate>0?`मासिक ब्याज: ${fmt(ii.monthly)} (${ii.months} माह ${ii.days} दिन)`:'';
+ let sub=[x.date,typeName(x.type,x.repayType),interestDesc,p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
+ let settleBtn=x.type==='expense'&&pendingAmt>0?`<button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button>`:'';
+ return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
+}
+
+window.settleVendor=id=>{
+ const x=db.entries.find(e=>e.id===id);
+ if(!x||!(Number(x.pendingAmount)>0))return;
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">बाकी बिल चुकाएँ</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <p class="desc" style="margin:0 0 10px">${esc(x.category)}${x.payee?' · '+esc(x.payee):''} (कुल बाकी: ${fmt(x.pendingAmount)})</p>
+  <form id="settleVendorForm">
+   <label>अभी कितना भुगतान किया? (₹) *</label>
+   <input id="svAmt" type="number" min=".01" step=".01" value="${esc(x.pendingAmount)}" required>
+   <label for="svDate">भुगतान की तारीख</label><input id="svDate" type="date" min="${esc(x.date)}" value="${today() < x.date ? x.date : today()}" required>
+   <div class="two">
+    <button type="submit" class="btn">भुगतान जोड़ें</button>
+    <button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
+   </div>
+  </form>
+ `;
+ $('settleVendorForm').onsubmit=e=>{
+  e.preventDefault();
+  const pay=Number($('svAmt').value);
+  if(!Number.isFinite(pay)||pay<=0){showToast('सही रकम लिखें');return;}
+  if(pay>Number(x.pendingAmount)){showToast('भुगतान बाकी रकम से अधिक है।');return;}
+  const paymentId=newId();
+  db.entries.push({id:paymentId,type:'expense',category:x.category,payee:x.payee||'',date:$('svDate').value,amount:pay,settlementOf:x.id,note:'बाकी बिल का भुगतान',pendingAmount:0});
+  x.lastSettlementId=paymentId;
+  x.pendingAmount=Math.max(0,Math.round((Number(x.pendingAmount)-pay)*100)/100);
+  closeAppModal();persist();
+  showToast(x.pendingAmount===0?'पूरा बिल चुकता हो गया!':'भुगतान जुड़ गया।');
+ };
+ $('appModal').classList.add('open');
+};
+
+window.openBudgetModal=()=>{
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">🎯 शादी का कुल बजट सेट करें</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <form id="budgetForm">
+   <label>शादी का अनुमानित कुल बजट (₹)</label>
+   <input id="bgInput" type="number" min="0" step="100" value="${esc(db.budget||'')}" placeholder="जैसे: 500000">
+   <p class="note">बजट सेट करने से होम पेज पर पता चलेगा कि कितना प्रतिशत बजट खर्च हो चुका है।</p>
+   <div class="two">
+    <button type="submit" class="btn">बजट सेव करें</button>
+    <button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
+   </div>
+  </form>
+ `;
+ $('budgetForm').onsubmit=e=>{
+  e.preventDefault();
+  db.budget=Math.max(0,Number($('bgInput').value)||0);
+  closeAppModal();persist();
+  showToast(db.budget>0?'शादी बजट सेव हो गया!':'बजट हटा दिया गया।');
+ };
+ $('appModal').classList.add('open');
+};
+
+function renderBudget(expenseTotal){
+ const b=Number(db.budget||0);
+ if(b<=0){
+  $('budgetContent').innerHTML=`<div class="desc" style="color:var(--muted)">शादी का कुल बजट तय करें ताकि खर्च पर पूरा नियंत्रण रहे। अभी तक कुल खर्च: <b style="color:var(--ink)">${fmt(expenseTotal)}</b></div>`;
+  return;
+ }
+ const pending=db.entries.reduce((total,row)=>total+(row.type==='expense'?Number(row.pendingAmount||0):0),0);
+ const pct=Math.min(100,Math.round((expenseTotal/b)*100));
+ const rawPct=Math.round((expenseTotal/b)*100);
+ const rem=b-expenseTotal;
+ const cls=rawPct>100?'over':rawPct>=80?'warn':'';
+ $('budgetContent').innerHTML=`
+  <div class="budget-meta"><span>खर्च: <b style="color:var(--ink)">${fmt(expenseTotal)}</b> (${rawPct}%)</span><span>बजट: <b style="color:var(--ink)">${fmt(b)}</b></span></div>
+  <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
+  <div class="budget-meta">
+   <span style="color:${rem>=0?'var(--green)':'var(--red)'}">${rem>=0?'बचा हुआ बजट: '+fmt(rem):'बजट से ज्यादा: '+fmt(Math.abs(rem))}</span>
+  </div>
+  ${pending>0?`<div class="booking-forecast"><span>दुकानदारों का बाकी <b>${fmt(pending)}</b></span><span>${rem>=pending?'बाकी बिल चुकाने के बाद बचेगा':'बाकी बिल सहित बजट से ऊपर'} <b>${fmt(Math.abs(rem-pending))}</b></span></div>`:''}
+ `;
+}
+
+function updateBorrowPreview(){
+ const amt=Number($('bAmount').value),rate=Number($('bInterest').value),dt=$('bDate').value;
+ const box=$('bInterestPreview');
+ if(amt>0&&rate>0){
+  const ii=calcInterest(amt,rate,dt,today());
+  let txt=`हर महीने ब्याज: ${fmt(ii.monthly)} (${rate}% प्रति माह)`;
+  if(ii.total>0)txt+=`<br>तारीख (${dt}) से आज तक (${ii.months} माह ${ii.days} दिन) का ब्याज: ${fmt(ii.total)} · कुल देय: ${fmt(amt+ii.total)}`;
+  else txt+=` · तारीख से समय बीतने पर ब्याज अपने आप जुड़ता रहेगा।`;
+  box.innerHTML=txt;box.style.display='block';
+ }else{
+  box.style.display='none';box.innerHTML='';
+ }
+}
+['bAmount','bInterest','bDate'].forEach(id=>$(id).addEventListener('input',updateBorrowPreview));
+
+function nextEmiDate(loan){return loan.nextDue||loan.firstDue}
+function daysUntil(date){let a=new Date(date+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/86400000)}
+function emiStatus(loan){let d=daysUntil(nextEmiDate(loan));return d<0?`${Math.abs(d)} दिन लेट`:d===0?'आज EMI देनी है':`${d} दिन बाकी`}
+function loanOutstanding(loan){return Math.max(0,Number(loan.principal)-Number(loan.paidPrincipal||0))}
+function renderLoans(){
+ const active=db.loans.filter(x=>!x.closed);
+ $('emiOverview').innerHTML=active.length?active.map(l=>`<div class="rowitem"><div><b>${esc(l.bank)} · ${esc(l.purpose)}</b><div class="desc">अगली EMI: ${esc(nextEmiDate(l))} · ${esc(emiStatus(l))}</div></div><div class="money">${fmt(l.emi)}</div></div>`).join(''):'<div class="empty-box">अभी कोई EMI वाला लोन नहीं जोड़ा है।<div><button type="button" onclick="go(\'loan\')">+ लोन जोड़ें</button></div></div>';
+ $('loanList').innerHTML=db.loans.length?db.loans.map(l=>{let d=daysUntil(nextEmiDate(l));let status=l.closed?'पूरा हुआ':emiStatus(l);return `<div class="loanbox"><div class="loanhead"><div><b>${esc(l.bank)}</b><div class="desc">${esc(l.purpose)} ${l.account?' · ****'+esc(l.account):''}</div></div><b class="${l.closed?'green':d<=3?'red':'amber'}">${esc(status)}</b></div><div class="two" style="margin-top:10px"><div><div class="desc">मासिक EMI</div><b>${fmt(l.emi)}</b></div><div><div class="desc">लोन रकम</div><b>${fmt(l.principal)}</b></div><div><div class="desc">अब तक EMI दी</div><b>${l.paidCount||0} ${l.tenure?' / '+l.tenure:''}</b></div><div><div class="desc">अगली तारीख</div><b>${l.closed?'—':esc(nextEmiDate(l))}</b></div></div><div class="desc">अगली EMI की स्थिति: ${esc(status)} · अनुमानित बाकी मूल रकम: ${fmt(loanOutstanding(l))}</div><div class="actions">${!l.closed?`<button onclick="payEmi('${l.id}')">EMI जमा की</button><button onclick="editLoan('${l.id}')">बदलें</button><button onclick="closeLoan('${l.id}')">लोन पूरा</button>`:''}<button onclick="deleteLoan('${l.id}')">हटाएँ</button></div></div>`}).join(''):'<div class="empty">यहाँ आपका बैंक / फाइनेंस लोन दिखेगा।</div>';
+ const ns=window.DiaryAndroid?(window.DiaryAndroid.notificationsEnabled()?'granted':'default'):
+  typeof Notification!=='undefined'?Notification.permission:'unsupported';
+ $('notifyStatus').textContent=ns==='granted'?'नोटिफिकेशन अनुमति चालू है।':ns==='denied'?'नोटिफिकेशन ब्लॉक है; ब्राउज़र सेटिंग में अनुमति दें।':'नोटिफिकेशन अनुमति अभी नहीं दी गई है।';
+}
+
+function render(){
+ let s=sums();$('sBorrow').textContent=fmt(s.borrow);$('sExpense').textContent=fmt(s.expense);$('sPaid').textContent=fmt(s.paid);$('sDue').textContent=fmt(Math.max(0,s.due));
+ const outstandingInterest=db.people.reduce((total,p)=>total+personStats(p.id).interestDue,0);
+ if(outstandingInterest>0){$('sInterestNote').textContent=`इसमें ${fmt(outstandingInterest)} बाकी ब्याज शामिल`;$('sInterestNote').style.display='block';}else{$('sInterestNote').style.display='none';}
+ renderBudget(s.expense);
+
+ const pendingVendors=db.entries.filter(x=>x.type==='expense'&&Number(x.pendingAmount)>0);
+ if(pendingVendors.length){
+  const totalPend=pendingVendors.reduce((a,x)=>a+Number(x.pendingAmount||0),0);
+  $('pendingVendorTotal').textContent=fmt(totalPend)+' बाकी';
+  $('pendingVendorList').innerHTML=pendingVendors.map(x=>`<div class="rowitem"><div><b>${esc(x.payee||x.category)}</b><div class="desc">${esc(x.category)} · दिया: ${fmt(x.amount)}</div><div class="actions"><button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button></div></div><div class="money red">${fmt(x.pendingAmount)}</div></div>`).join('');
+  $('pendingVendorPanel').style.display='block';
+ }else{
+  $('pendingVendorPanel').style.display='none';
+ }
+
+ let cats=Object.create(null);db.entries.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount));
+ const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+ $('categorySummary').innerHTML=catEntries.length?catEntries.map(([k,v],idx)=>{
+  const pct=s.expense>0?Math.round((v/s.expense)*100):0;
+  const col=BAR_COLORS[idx%BAR_COLORS.length];
+  return `<div class="cat-row"><div class="cat-row-top"><b>${esc(k)}</b><span class="money">${fmt(v)} <small class="muted" style="font-weight:600">(${pct}%)</small></span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+ }).join(''):'<div class="empty-box">अभी कोई शादी खर्च दर्ज नहीं है।<div><button type="button" onclick="go(\'expense\')">+ पहला खर्च जोड़ें</button></div></div>';
+
+ $('personSummary').innerHTML=db.people.length?db.people.map(p=>{
+  const ps=personStats(p.id);
+  const intBadge=ps.interestDue>0?`<span class="pill interest-pill">ब्याज बाकी ${fmt(ps.interestDue)}</span>`:(ps.hasInterest&&ps.interest>0?`<span class="pill paid-pill">ब्याज जमा</span>`:'');
+  return `<div class="rowitem clickable-row" role="button" tabindex="0" onclick="openCustomerModal('${p.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openCustomerModal('${p.id}')}"><div class="cust-row"><div class="avatar">${esc(initials(p.name))}</div><div style="min-width:0"><b>${esc(p.name)} ${intBadge} <span class="muted">›</span></b><div class="desc">${esc(p.phone||'मोबाइल नंबर नहीं दिया')}${ps.interest>0?' · कुल ब्याज: '+fmt(ps.interest):''}</div></div></div><div class="money ${ps.due>0?'red':'green'}">${fmt(Math.max(0,ps.due))} बाकी</div></div>`;
+ }).join(''):'<div class="empty-box">अभी किसी से उधार नहीं जोड़ा है।<div><button type="button" onclick="go(\'borrow\')">+ उधार जोड़ें</button></div></div>';
+
+ $('recent').innerHTML=db.entries.length?db.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,5).map(itemHtml).join(''):'<div class="empty-box">पहली एंट्री जोड़ने पर यहाँ दिखेगी।</div>';
+
+ $('lenders').innerHTML=db.people.length?db.people.map(p=>{
+  const ps=personStats(p.id);
+  const interestLine=ps.interestDue>0?`<span class="pill interest-pill">ब्याज बाकी ${fmt(ps.interestDue)}</span>`:(ps.hasInterest?`<span class="pill paid-pill">ब्याज वाला</span>`:'');
+  return `<div class="personcard" role="button" tabindex="0" onclick="openCustomerModal('${p.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openCustomerModal('${p.id}')}"><div class="personhead"><div class="cust-row"><div class="avatar">${esc(initials(p.name))}</div><div style="min-width:0"><b>${esc(p.name)}</b>${interestLine}<div class="desc">${esc(p.phone||'मोबाइल नंबर नहीं दिया')}${p.dueDate?' · वापसी तारीख: '+esc(p.dueDate):''}</div></div></div><b class="money ${ps.due>0?'red':'green'}">${fmt(Math.max(0,ps.due))}</b></div><div class="desc" style="margin-top:6px">मूलधन: ${fmt(ps.principal)}${ps.interest>0?' · ब्याज: '+fmt(ps.interest)+' (जमा '+fmt(ps.interestPaid)+')':''} · लौटाया: ${fmt(ps.paid)}</div><div class="actions" onclick="event.stopPropagation()"><button onclick="callPerson('${p.id}')">📞 कॉल</button><button onclick="notifyCustomer('${p.id}',true)">🔔 नोटिफिकेशन</button><button onclick="openCustomerModal('${p.id}',true)">✏️ एडिट</button><button onclick="confirmDeleteCustomer('${p.id}')">🗑️ डिलीट</button></div></div>`;
+ }).join(''):'<div class="empty">अभी कोई उधार दर्ज नहीं है।</div>';
+
+ const lender=$('bLender');
+ const selectedLender=lender.value;
+ lender.replaceChildren(new Option('+ नया कस्टमर',''),...db.people.map(p=>new Option([p.name,p.phone].filter(Boolean).join(' · '),p.id)));
+ if(selectedLender){
+  if(db.people.some(p=>p.id===selectedLender))lender.value=selectedLender;
+  selectBorrowLender();
+ }
+
+ const repaymentPerson=$('rPerson').value;
+ $('rPerson').innerHTML='<option value="">व्यक्ति चुनें</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)} — बाकी ${fmt(Math.max(0,balance(p.id)))}</option>`).join('');
+ if(db.people.some(person=>person.id===repaymentPerson)) $('rPerson').value=repaymentPerson;
+ $('expenseList').innerHTML=db.entries.filter(x=>x.type==='expense').sort((a,b)=>b.date.localeCompare(a.date)).map(itemHtml).join('')||'<div class="empty">अभी कोई खर्च नहीं।</div>';
+ $('repayList').innerHTML=db.entries.filter(x=>x.type==='repay').sort((a,b)=>b.date.localeCompare(a.date)).map(itemHtml).join('')||'<div class="empty">अभी पैसे लौटाने की एंट्री नहीं।</div>';
+ renderAgenda();
+ renderRecords();
+ renderLoans();
+}
+
+function renderAgenda(){
+ const range=$('agendaRange').value;
+ const rows=[];
+ function include(date,owing){
+  return date && owing>0 && (range==='all' || daysUntil(date)<=Number(range));
+ }
+ for(const p of db.people){
+  if(!p.dueDate)continue;
+  const amount=balance(p.id);
+  if(include(p.dueDate,amount))rows.push({date:p.dueDate,name:p.name,amount,kind:'उधार वापसी',id:p.id});
+ }
+ for(const loan of db.loans){
+  const date=nextEmiDate(loan);
+  if(!loan.closed && include(date,Number(loan.emi)))rows.push({date,name:loan.bank,amount:loan.emi,kind:'EMI',id:loan.id});
+ }
+ for(const bill of db.entries){
+  if(bill.type==='expense' && include(bill.vendorDue,Number(bill.pendingAmount)))rows.push({date:bill.vendorDue,name:bill.payee||bill.category,amount:bill.pendingAmount,kind:'बाकी बिल',id:bill.id});
+ }
+ rows.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name),'hi'));
+ $('paymentAgenda').innerHTML=rows.length?rows.map(row=>{
+  const days=daysUntil(row.date);
+  const date=new Date(row.date+'T12:00:00');
+  const relative=days<0?Math.abs(days)+' दिन देर':days===0?'आज देय':days===1?'कल देय':days+' दिन में';
+  return `<button type="button" class="agenda-row" data-kind="${row.kind==='EMI'?'emi':row.kind==='बाकी बिल'?'vendor':'lender'}" data-id="${esc(row.id)}">
+   <span class="agenda-date"><b>${date.getDate()}</b><small>${date.toLocaleDateString('hi-IN',{month:'short'})}</small></span>
+   <span class="agenda-name"><strong>${esc(row.name)}</strong><small>${row.kind} · ${esc(date.toLocaleDateString('hi-IN',{year:'numeric'}))}</small></span>
+   <span class="agenda-amount"><b>${fmt(row.amount)}</b><small class="${days<=0?'red':''}">${relative}</small></span><span aria-hidden="true">›</span></button>`;
+ }).join(''):'<p class="agenda-empty">इस अवधि में कोई तय भुगतान नहीं है। तारीख वाले बिल, उधार वापसी और EMI यहाँ दिखेंगे।</p>';
+}
+$('agendaRange').onchange=renderAgenda;
+$('paymentAgenda').onclick=event=>{
+ const row=event.target.closest('button[data-kind]');
+ if(row)({emi:payEmi,vendor:settleVendor,lender:openCustomerModal})[row.dataset.kind](row.dataset.id);
+};
+
+function filteredEntries(){
+ const q=$('search').value.trim().toLocaleLowerCase();
+ const kind=$('typeFilter').value,from=$('recordFrom').value,to=$('recordTo').value;
+ const people=new Map(db.people.map(p=>[p.id,p]));
+ return db.entries.filter(row=>{
+  const p=people.get(row.personId);
+  const matchesType=kind==='all' || (kind==='emi'?!!row.loanId || row.method==='बैंक EMI':row.type===kind);
+  const matchesText=!q || [p?.name,p?.phone,row.payee,row.category,row.note,row.method,row.amount,row.date,typeName(row.type,row.repayType)].some(value=>String(value??'').toLocaleLowerCase().includes(q));
+  return matchesType && matchesText && (!from || row.date>=from) && (!to || row.date<=to);
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+}
+function renderRecords(){
+ const from=$('recordFrom').value,to=$('recordTo').value;
+ const invalid=from && to && from>to;
+ const active=$('search').value.trim() || $('typeFilter').value!=='all' || from || to;
+ const rows=filteredEntries();
+ $('resetFilters').hidden=!active;
+ $('filteredCsv').hidden=!active || !rows.length;
+ $('recordTo').setAttribute('aria-invalid',String(!!invalid));
+ $('recordCount').textContent=invalid?'आखिरी तारीख पहली तारीख के बाद रखें।':rows.length+' एंट्री';
+ $('allRecords').innerHTML=rows.length?rows.map(itemHtml).join(''):invalid?'':'<div class="empty">कोई रिकॉर्ड नहीं मिला।</div>';
+}
+function clearFilters(){
+ for(const id of ['search','recordFrom','recordTo'])$(id).value='';
+ $('typeFilter').value='all';
+ renderRecords();
+}
+function resetDiaryForms(){
+ for(const id of ['borrowForm','expenseForm','repayForm','loanForm'])$(id).reset();
+ for(const id of ['bDate','eDate','rDate','lStart','lFirstDue'])$(id).value=today();
+ $('eCustomCatWrap').style.display='none';toggleVendorFields();
+ document.querySelectorAll('.cat-chip.active').forEach(chip=>chip.classList.remove('active'));
+ $('agendaRange').value='30';
+ selectBorrowLender();updateBorrowPreview();clearFilters();
+}
+
+/* Customer Detail Modal */
+function closeCustomerModal(){activeCustomerId=null;$('customerModal').classList.remove('open');}
+$('customerModal').addEventListener('click',e=>{if(e.target===$('customerModal'))closeCustomerModal()});
+function closeAppModal(){$('appModal').classList.remove('open');}
+$('appModal').addEventListener('click',e=>{if(e.target===$('appModal'))closeAppModal()});
+
+window.openCustomerModal=(pid,startInEdit=false,showNotifyBox=false)=>{
+ const p=db.people.find(x=>x.id===pid);
+ if(!p)return;
+ activeCustomerId=pid;
+ renderCustomerModal(pid,startInEdit,showNotifyBox);
+ $('customerModal').classList.add('open');
+};
+
+function buildReminderText(p,ps){
+ let lines=[`नमस्ते ${p.name},`,`शादी खर्च डायरी के अनुसार आपका हिसाब:`];
+ lines.push(`• कुल उधार (मूलधन): ${fmt(ps.principal)}`);
+ if(ps.interest>0){
+  lines.push(`• कुल ब्याज: ${fmt(ps.interest)} (जमा: ${fmt(ps.interestPaid)}, बाकी ब्याज: ${fmt(ps.interestDue)})`);
+ }
+ if(ps.principalPaid>0)lines.push(`• मूलधन लौटाया: ${fmt(ps.principalPaid)}`);
+ lines.push(`• अभी कुल बाकी देय: ${fmt(Math.max(0,ps.due))}`);
+ if(p.dueDate)lines.push(`• वापसी तारीख: ${p.dueDate}`);
+ return lines.join('\n');
+}
+
+/* Quick Modal to Pay Interest or Principal directly from Customer Profile */
+window.openCustomerPayModal=(pid,repayType,suggestedAmt,notePreset)=>{
+ const p=db.people.find(x=>x.id===pid);
+ if(!p)return;
+ const ps=personStats(pid);
+ const isInt=repayType==='interest';
+ const defAmt=suggestedAmt!==undefined?suggestedAmt:(isInt?ps.interestDue:ps.principalDue);
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">${isInt?'💰 ब्याज जमा करें':'💸 मूलधन लौटाएँ'} (${esc(p.name)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <form id="custPayForm">
+   <label>${isInt?'ब्याज की रकम (₹) *':'मूलधन वापसी रकम (₹) *'}</label>
+   <input id="cpAmt" type="number" min="1" step=".01" value="${esc(defAmt>0?defAmt:'')}" required placeholder="रकम लिखें">
+   <div class="two">
+    <div><label>तारीख</label><input id="cpDate" type="date" value="${today()}" required></div>
+    <div><label>माध्यम</label><select id="cpMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
+   </div>
+   <label>नोट (वैकल्पिक)</label>
+   <input id="cpNote" value="${esc(notePreset||(isInt?'मासिक ब्याज भुगतान':'मूलधन वापसी'))}" placeholder="नोट">
+   <div class="two">
+    <button type="submit" class="btn">${isInt?'ब्याज सेव करें':'वापसी सेव करें'}</button>
+    <button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
+   </div>
+  </form>
+ `;
+ $('custPayForm').onsubmit=e=>{
+  e.preventDefault();
+  const amt=Number($('cpAmt').value);
+  if(!Number.isFinite(amt)||amt<=0){showToast('सही रकम लिखें');return;}
+  addEntry({
+   type:'repay',
+   repayType:isInt?'interest':'principal',
+   personId:pid,
+   amount:amt,
+   date:$('cpDate').value||today(),
+   method:$('cpMethod').value,
+   note:$('cpNote').value.trim()
+  });
+  closeAppModal();
+  showToast(isInt?`${fmt(amt)} ब्याज जमा हो गया!`:`${fmt(amt)} मूलधन वापसी सेव हो गई!`);
+ };
+ $('appModal').classList.add('open');
+};
+
+window.simulateCustomerDate=(pid,dt)=>{
+ const out=$('simResult');
+ if(!out||!dt)return;
+ const borrows=db.entries.filter(x=>x.personId===pid&&x.type==='borrow'&&Number(x.interestRate)>0);
+ if(!borrows.length)return;
+ const ps=personStats(pid);
+ const futureInt=Math.round(borrows.reduce((a,b)=>a+calcEntryInterest(b,dt).total,0)*100)/100;
+ const futureDue=Math.max(0,Math.round((ps.principal+futureInt-ps.paid)*100)/100);
+ out.innerHTML=`तारीख <b>${esc(dt)}</b> तक कुल ब्याज: <b class="amber">${fmt(futureInt)}</b> · कुल देय राशि: <b class="red">${fmt(futureDue)}</b>`;
+};
+
+function renderCustomerModal(pid,editMode=false,showNotify=false){
+ const p=db.people.find(x=>x.id===pid);
+ if(!p){closeCustomerModal();return;}
+ const ps=personStats(pid);
+ const monthRows=buildMonthlyInterestSchedule(pid);
+ const custEntries=db.entries.filter(x=>x.personId===pid).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ const reminderMsg=buildReminderText(p,ps);
+ const cleanPhone=(p.phone||'').replace(/[^0-9+]/g,'');
+ const smsHref=cleanPhone?`sms:${cleanPhone}?body=${encodeURIComponent(reminderMsg)}`:'';
+ const waPhone=cleanPhone.replace(/^\+/,'');
+ const waHref=waPhone.length>=10?`https://wa.me/${waPhone.length===10?'91'+waPhone:waPhone}?text=${encodeURIComponent(reminderMsg)}`:'';
+
+ const monthlyHtml=ps.hasInterest?`
+  <hr>
+  <h2 style="font-size:14.5px;margin-bottom:6px">
+   <span>📅 हर महीने का ब्याज (Paid / Due)</span>
+   <span class="pill ${ps.interestDue>0?'interest-pill':'paid-pill'}">${ps.interestDue>0?'बाकी '+fmt(ps.interestDue):'सब जमा'}</span>
+  </h2>
+  <div class="month-ledger">
+   ${monthRows.length?monthRows.map(r=>{
+    const isPaid=r.due<=0;
+    const statusPill=isPaid?`<span class="pill paid-pill">✅ जमा</span>`:(r.paid>0?`<span class="pill interest-pill">⏳ ${fmt(r.paid)} जमा · ${fmt(r.due)} बाकी</span>`:`<span class="pill due-pill">🔴 बाकी</span>`);
+    return `<div class="month-row ${isPaid?'is-paid':'is-due'}">
+     <div><b>${esc(r.label)}</b> (${r.rate}%)${statusPill}<div class="desc" style="margin:2px 0 0">${esc(r.period)} · ब्याज: ${fmt(r.amt)}</div></div>
+     <div style="display:flex;align-items:center;gap:6px">
+      <b class="money ${isPaid?'green':'red'}">${fmt(isPaid?r.amt:r.due)}</b>
+      ${!isPaid?`<button type="button" class="pay-mini-btn" onclick="openCustomerPayModal('${pid}','interest',${r.due},'${esc(r.label)} ब्याज')">जमा करें</button>`:''}
+     </div>
+    </div>`;
+   }).join(''):'<div class="empty" style="padding:12px">अभी पहला महीना पूरा नहीं हुआ है (तारीख से समय बीतने पर दिखेगा)।</div>'}
+  </div>
+  <div class="sim-box">
+   <label style="margin:0 0 5px;font-size:12px">🔮 किसी तारीख तक का ब्याज कैलकुलेट करें:</label>
+   <input type="date" value="${today()}" onchange="simulateCustomerDate('${pid}',this.value)" oninput="simulateCustomerDate('${pid}',this.value)" style="min-height:38px;padding:7px 10px;font-size:13px">
+   <div id="simResult" class="desc" style="margin-top:6px;color:var(--ink)">ऊपर तारीख चुनें ताकि उस दिन तक का कुल ब्याज और देय देख सकें।</div>
+  </div>
+ `:'';
+
+ $('customerModalCard').innerHTML=`
+  <div class="modal-top">
+   <div class="cust-row">
+    <div class="avatar">${esc(initials(p.name))}</div>
+    <div>
+     <h3 id="cmTitle">${esc(p.name)}</h3>
+     <div class="desc">${esc(p.phone||'मोबाइल नंबर नहीं दिया')}${p.dueDate?' · वापसी: '+esc(p.dueDate):''}</div>
+     ${p.note?`<div class="desc" style="margin-top:2px">नोट: ${esc(p.note)}</div>`:''}
+    </div>
+   </div>
+   <button class="modal-close" aria-label="बंद करें" onclick="closeCustomerModal()">✕</button>
+  </div>
+  <div class="mini-grid">
+   <div class="mini-stat"><small>मूलधन (बाकी / कुल)</small><b>${fmt(ps.principalDue)} <span class="muted" style="font-size:11px;font-weight:600">/ ${fmt(ps.principal)}</span></b></div>
+   <div class="mini-stat"><small>ब्याज (बाकी / कुल)</small><b class="${ps.interestDue>0?'amber':'green'}">${fmt(ps.interestDue)} <span class="muted" style="font-size:11px;font-weight:600">/ ${fmt(ps.interest)}</span></b></div>
+   <div class="mini-stat"><small>कुल जमा (ब्याज+मूलधन)</small><b class="green">${fmt(ps.paid)}</b></div>
+   <div class="mini-stat"><small>अभी कुल बाकी देय</small><b class="${ps.due>0?'red':'green'}">${fmt(Math.max(0,ps.due))}</b></div>
+  </div>
+  <div class="cust-pay-bar">
+   ${ps.hasInterest?`<button type="button" class="btn-pay-int" onclick="openCustomerPayModal('${pid}','interest')">💰 ब्याज जमा करें</button>`:''}
+   <button type="button" class="btn-pay-pri" style="${ps.hasInterest?'':'grid-column:span 2'}" onclick="openCustomerPayModal('${pid}','principal')">💸 मूलधन लौटाएँ</button>
+  </div>
+  <div class="cust-actions">
+   <button type="button" class="act-edit" onclick="renderCustomerModal('${pid}',true,false)">✏️ कस्टमर की जानकारी बदलें</button>
+   <button class="act-notify" onclick="notifyCustomer('${pid}',false)">🔔 नोटिफिकेशन</button>
+   <button class="act-call" onclick="callPerson('${pid}')">📞 कॉल</button>
+   <button class="act-del" onclick="confirmDeleteCustomer('${pid}')">🗑️ डिलीट</button>
+  </div>
+  ${editMode?`
+   <form id="custEditForm" class="panel" style="margin-top:8px;background:#f8fbf9">
+    <h2 style="margin-bottom:6px">कस्टमर की जानकारी बदलें</h2>
+    <label for="ceName">नाम *</label><input id="ceName" value="${esc(p.name)}" required>
+    <div class="two">
+     <div><label for="cePhone">मोबाइल नंबर</label><input id="cePhone" type="tel" inputmode="tel" maxlength="15" value="${esc(p.phone||'')}" placeholder="मोबाइल नंबर"></div>
+     <div><label for="ceDueDate">वापसी की तारीख</label><input id="ceDueDate" type="date" value="${esc(p.dueDate||'')}"></div>
+    </div>
+    <label for="ceNote">नोट / शर्त</label><textarea id="ceNote">${esc(p.note||'')}</textarea>
+    <div class="two" style="margin-top:4px">
+     <button type="submit" class="btn">बदलाव सेव करें</button>
+     <button type="button" class="btn secondary" onclick="renderCustomerModal('${pid}',false,false)">रद्द करें</button>
+    </div>
+   </form>
+  `:''}
+  ${showNotify?`
+   <div class="notify-box">
+    <b>🔔 रिमाइंडर / हिसाब स्टेटमेंट</b>
+    <pre id="notifyPreviewText">${esc(reminderMsg)}</pre>
+    <div class="actions">
+     <button type="button" onclick="copyNotifyText()">📋 मैसेज कॉपी करें</button>
+     ${smsHref?`<a href="${smsHref}">💬 SMS भेजें</a>`:''}
+     ${waHref?`<a href="${waHref}" ${window.DiaryAndroid?'':'target="_blank" rel="noopener"'} style="color:#1b7a43">🟢 WhatsApp</a>`:''}
+    </div>
+   </div>
+  `:''}
+  ${monthlyHtml}
+  <hr>
+  <h2 style="font-size:14.5px;margin-bottom:6px">लेन-देन का रिकॉर्ड (${custEntries.length})</h2>
+  <div>${custEntries.length?custEntries.map(itemHtml).join(''):'<div class="empty">कोई एंट्री नहीं है।</div>'}</div>
+ `;
+
+ if(editMode){
+  const editForm=$('custEditForm');
+  editForm.parentElement.querySelector('.modal-top').after(editForm);
+  requestAnimationFrame(()=>{
+   if(!editForm.isConnected)return;
+   editForm.scrollIntoView({block:'nearest'});
+   $('ceName').focus({preventScroll:true});
+  });
+  editForm.onsubmit=e=>{
+   e.preventDefault();
+   const nm=$('ceName').value.trim();
+   if(!nm){showToast('नाम लिखना जरूरी है');return;}
+   p.name=nm;
+   p.phone=$('cePhone').value.trim();
+   p.dueDate=$('ceDueDate').value;
+   p.note=$('ceNote').value.trim();
+   persist();
+   showToast('कस्टमर की जानकारी अपडेट हो गई।');
+  };
+ }
+}
+
+window.copyNotifyText=()=>{
+ const el=$('notifyPreviewText');
+ if(!el)return;
+ const txt=el.textContent;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(txt).then(()=>showToast('रिमाइंडर संदेश कॉपी हो गया!')).catch(()=>fallbackCopy(txt));
+ }else fallbackCopy(txt);
+};
+function fallbackCopy(txt){
+ const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.select();
+ try{document.execCommand('copy');showToast('रिमाइंडर संदेश कॉपी हो गया!');}catch(e){showToast('कॉपी नहीं हो सका');}
+ document.body.removeChild(ta);
+}
+
+window.notifyCustomer=async(pid,openModalFirst=false)=>{
+ const p=db.people.find(x=>x.id===pid);
+ if(!p)return;
+ const ps=personStats(pid);
+ const body=`बाकी: ${fmt(Math.max(0,ps.due))} (मूलधन ${fmt(ps.principalDue)}${ps.interestDue>0?', बाकी ब्याज '+fmt(ps.interestDue):''})`;
+ if(window.DiaryAndroid&&window.DiaryAndroid.notificationsEnabled()){
+  window.DiaryAndroid.notify(`उधार रिमाइंडर: ${p.name}`,body);
+ }else if(typeof Notification!=='undefined'){
+  try{
+   if(Notification.permission==='default')await Notification.requestPermission();
+   if(Notification.permission==='granted'){
+    new Notification(`उधार रिमाइंडर: ${p.name}`,{body});
+   }
+  }catch(e){}
+ }
+ if(openModalFirst||activeCustomerId!==pid){
+  openCustomerModal(pid,false,true);
+ }else{
+  renderCustomerModal(pid,false,true);
+ }
+ showToast(`${p.name} के लिए नोटिफिकेशन तैयार है।`);
+};
+
+window.confirmDeleteCustomer=pid=>{
+ const p=db.people.find(x=>x.id===pid);
+ if(!p)return;
+ openConfirm('कस्टमर डिलीट करें?',`क्या आप "${p.name}" और उनके सभी उधार/वापसी रिकॉर्ड हटाना चाहते हैं?`,()=>{
+  db.people=db.people.filter(x=>x.id!==pid);
+  db.entries=db.entries.filter(x=>x.personId!==pid);
+  if(activeCustomerId===pid)closeCustomerModal();
+  persist();
+  showToast('कस्टमर और उसके रिकॉर्ड हटा दिए गए।');
+ });
+};
+
+window.callPerson=id=>{
+ let p=db.people.find(p=>p.id===id);
+ if(p?.phone){
+  showToast(`📞 ${p.name} (${p.phone}) को कॉल...`);
+  location.href='tel:'+p.phone.replace(/\s+/g,'');
+ }else{
+  showToast('इस कस्टमर का मोबाइल नंबर दर्ज नहीं है।');
+  if(activeCustomerId!==id)openCustomerModal(id,true,false);
+ }
+};
+
+/* In-page Confirm & Edit Modals */
+function openConfirm(title,message,onYes){
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">${esc(title)}</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <p style="font-size:14px;line-height:1.55;margin:4px 0 14px">${esc(message)}</p>
+  <div class="two">
+   <button class="btn danger" id="amYesBtn">हाँ, आगे बढ़ें</button>
+   <button class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
+  </div>
+ `;
+ $('amYesBtn').onclick=()=>{closeAppModal();onYes();};
+ $('appModal').classList.add('open');
+}
+
+window.delEntry=id=>{
+ openConfirm('रिकॉर्ड हटाएँ?','क्या आप यह एंट्री हमेशा के लिए हटाना चाहते हैं?',()=>{
+  const row=db.entries.find(x=>x.id===id);
+  if(!row)return;
+  if(row.settlementOf)adjustVendorBalance(row,0);
+  if(row.loanId)adjustEmiPayment(row,0,true);
+  db.entries=db.entries.filter(x=>x.id!==id);
+  persist();
+  showToast('रिकॉर्ड हटा दिया गया।');
+ });
+};
+
+window.editAmount=id=>{
+ let x=db.entries.find(e=>e.id===id);
+ if(!x)return;
+ const isBorrow=x.type==='borrow',isExp=x.type==='expense';
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">एंट्री बदलें</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <form id="editEntryForm">
+   <label>रकम (₹) *</label><input id="eeAmt" type="number" min=".01" step=".01" value="${esc(x.amount)}" required>
+   <label>तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
+   ${isBorrow?`<label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
+   ${isExp&&!x.settlementOf?`<label for="eePend">बाकी देना है (₹, वैकल्पिक)</label><input id="eePend" type="number" min="0" step="0.01" value="${esc(x.pendingAmount||'')}" placeholder="0 या खाली"><label for="eeVendorDue">बाकी बिल की तारीख</label><input id="eeVendorDue" type="date" value="${esc(x.vendorDue||'')}">`:''}
+   <label>नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
+   <div class="two">
+    <button type="submit" class="btn">सेव करें</button>
+    <button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
+   </div>
+  </form>
+ `;
+ $('editEntryForm').onsubmit=e=>{
+  e.preventDefault();
+  let n=Number($('eeAmt').value);
+  if(!Number.isFinite(n)||n<=0){showToast('सही रकम लिखें');return;}
+  if(x.settlementOf && !adjustVendorBalance(x,n))return;
+  if(x.loanId)adjustEmiPayment(x,n,false);
+  x.amount=n;
+  x.date=$('eeDate').value||x.date;
+  if(isBorrow)x.interestRate=Number($('eeRate').value)||0;
+  if(isExp&&!x.settlementOf){
+   x.pendingAmount=Math.max(0,Number($('eePend').value)||0);
+   x.vendorDue=x.pendingAmount?$('eeVendorDue').value:'';
+  }
+  x.note=$('eeNote').value.trim();
+  closeAppModal();
+  persist();
+  showToast('रिकॉर्ड अपडेट हो गया।');
+ };
+ $('appModal').classList.add('open');
+};
+
+function go(page){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===page));
+ document.querySelectorAll('.nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+  if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ });
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function newId(){
+ const unique=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ return Date.now().toString()+'-'+unique;
+}
+function addEntry(obj){db.entries.push({id:newId(),...obj});persist()}
+
+function adjustVendorBalance(payment,newAmount){
+ const bill=db.entries.find(row=>row.id===payment.settlementOf);
+ if(!bill)return true;
+ const revised=Math.round((Number(bill.pendingAmount||0)+Number(payment.amount)-newAmount)*100)/100;
+ if(revised<0){showToast('भुगतान पूरे बिल से अधिक है।');return false;}
+ bill.pendingAmount=revised;
+ bill.lastSettlementId=newId();
+ return true;
+}
+
+function selectBorrowLender(){
+ const person=db.people.find(p=>p.id===$('bLender').value);
+ $('bName').value=person?.name||'';
+ $('bPhone').value=person?.phone||'';
+ $('bName').readOnly=$('bPhone').readOnly=!!person;
+}
+$('bLender').onchange=selectBorrowLender;
+$('borrowForm').onsubmit=e=>{
+ e.preventDefault();
+ let name=$('bName').value.trim(),phone=$('bPhone').value.trim(),amount=Number($('bAmount').value),interestRate=Number($('bInterest').value)||0;
+ if(!name||amount<=0)return;
+ const selected=$('bLender').value;
+ let p=db.people.find(x=>selected?x.id===selected:x.name.toLowerCase()===name.toLowerCase()&&x.phone===phone);
+ if(selected&&!p){showToast('कस्टमर दोबारा चुनें।');return;}
+ if(!p){p={id:newId(),name,phone,dueDate:$('bDueDate').value,note:$('bNote').value};db.people.push(p)}
+ else{if($('bDueDate').value)p.dueDate=$('bDueDate').value}
+ addEntry({type:'borrow',personId:p.id,amount,interestRate,date:$('bDate').value,note:$('bNote').value});
+ e.target.reset();selectBorrowLender();$('bDate').value=today();updateBorrowPreview();render();
+ showToast(interestRate>0?`उधार (${interestRate}% मासिक ब्याज) सेव हो गया।`:'उधार का रिकॉर्ड सेव हो गया।');
+};
+
+$('expenseForm').onsubmit=e=>{
+ e.preventDefault();
+ let amount=Number($('eAmount').value);
+ if(amount<=0)return;
+ let category=$('eCategory').value;
+ if(category==='__custom__'){
+  const custom=$('eCustomCategory').value.trim();
+  if(!custom){showToast('कस्टम खर्च का नाम लिखें');return;}
+  category='📝 '+custom;
+ }
+ const pendingAmount=$('ePayStatus').value==='advance'?Math.max(0,Number($('ePending').value)||0):0;
+ addEntry({type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()});
+ e.target.reset();$('eDate').value=today();
+ $('eCustomCatWrap').style.display='none';toggleVendorFields();
+ document.querySelectorAll('.cat-chip').forEach(ch=>ch.classList.remove('active'));
+ showToast(pendingAmount>0?`खर्च सेव हो गया (${fmt(pendingAmount)} बाकी)।`:'खर्च सेव हो गया।');
+};
+
+$('repayForm').onsubmit=e=>{
+ e.preventDefault();
+ let pid=$('rPerson').value,amount=Number($('rAmount').value),repayType=$('rType').value||'principal';
+ if(!pid||amount<=0)return;
+ const saveRepay=()=>{
+  addEntry({type:'repay',repayType,personId:pid,amount,date:$('rDate').value,method:$('rMethod').value,note:$('rNote').value.trim()});
+  e.target.reset();$('rDate').value=today();
+  showToast(repayType==='interest'?'ब्याज भुगतान सेव हो गया।':'वापसी का रिकॉर्ड सेव हो गया।');
+ };
+ if(amount>balance(pid)){
+  openConfirm('ज्यादा रकम की पुष्टि','यह रकम दर्ज बाकी उधार से ज्यादा है। फिर भी सेव करें?',saveRepay);
+ }else saveRepay();
+};
+
+$('search').oninput=renderRecords;
+for(const id of ['typeFilter','recordFrom','recordTo'])$(id).onchange=renderRecords;
+$('resetFilters').onclick=clearFilters;
+function download(blob,name){
+ if(window.DiaryAndroid){blob.text().then(data=>window.DiaryAndroid.saveDocument(name,blob.type.split(';')[0],data));return;}
+ let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backupBtn').onclick=()=>download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'shaadi-diary-backup.json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{
+ try{
+  let d=JSON.parse(await e.target.files[0].text());
+  if(!validDiary(d))throw new Error('invalid backup');
+  d.loans=Array.isArray(d.loans)?d.loans:[];
+  d.budget=Number(d.budget||0);
+  openConfirm('बैकअप वापस लाएँ?','वर्तमान हिसाब की जगह बैकअप डेटा डालें?',()=>{db=d;persist();showToast('बैकअप वापस आ गया।');});
+ }catch(x){showToast('बैकअप फाइल सही नहीं है।')}
+ e.target.value='';
+};
+function exportEntries(entries,includeLoans){
+ let rows=[['तारीख','प्रकार','नाम','मोबाइल','रकम','ब्याज दर (% माह)','ऑटो ब्याज (₹)','कैटेगरी','किसको दिया','बाकी रकम','तरीका','नोट'],...entries.map(x=>{
+  let p=db.people.find(p=>p.id===x.personId)||{};
+  let ii=calcEntryInterest(x);
+  return[x.date,x.loanId?'बैंक EMI':typeName(x.type,x.repayType),p.name||'',p.phone||'',x.amount,ii.rate||'',ii.total||'',x.category||'',x.payee||'',x.pendingAmount||'',x.method||'',x.note||''];
+ })];
+ if(includeLoans)db.loans.forEach(l=>rows.push(['लोन: '+l.start,'लोन',l.bank,'',l.principal,'','','EMI '+l.emi,'अगली EMI '+nextEmiDate(l),'','','अवधि '+l.tenure+' महीने']));
+ let csv=rows.map(r=>r.map(v=>{
+  let cell=String(v??'');
+  if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(cell))cell="'"+cell;
+  return '"'+cell.replace(/"/g,'""')+'"';
+ }).join(',')).join('\n');
+ download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),includeLoans?'shaadi-hisaab-report.csv':'shaadi-filtered-report.csv');
+}
+$('csvBtn').onclick=()=>exportEntries(db.entries,true);
+$('filteredCsv').onclick=()=>exportEntries(filteredEntries(),false);
+$('printBtn').onclick=()=>window.DiaryAndroid ? window.DiaryAndroid.printReport() : window.print();
+$('clearBtn').onclick=()=>{
+ openConfirm('सारा डेटा मिटाएँ?','सारा हिसाब हमेशा के लिए मिट जाएगा। क्या आपने पहले बैकअप डाउनलोड किया है?',()=>{
+  db={people:[],entries:[],loans:[],budget:0};persist();showToast('सारा डेटा मिटा दिया गया।');
+ });
+};
+
+$('lStart').value=today();
+$('lFirstDue').value=today();
+$('loanForm').onsubmit=e=>{e.preventDefault();let principal=Number($('lPrincipal').value),emi=Number($('lEmi').value),tenure=Number($('lTenure').value)||0;if(principal<=0||emi<=0)return;db.loans.push({id:Date.now().toString(),bank:$('lBank').value.trim(),purpose:$('lPurpose').value.trim(),principal,emi,start:$('lStart').value,firstDue:$('lFirstDue').value,nextDue:$('lFirstDue').value,tenure,rate:Number($('lRate').value)||0,account:$('lAccount').value.trim(),note:$('lNote').value.trim(),paidCount:0,paidPrincipal:0,closed:false,remindedFor:''});persist();e.target.reset();$('lStart').value=today();$('lFirstDue').value=today();showToast('लोन सेव हो गया।')};
+
+function adjustEmiPayment(entry,newAmount,remove){
+ const loan=db.loans.find(row=>row.id===entry.loanId);
+ if(!loan)return;
+ const payments=db.entries.filter(row=>row.loanId===loan.id && row.type==='repay');
+ const recorded=payments.reduce((sum,row)=>sum+Number(row.amount),0);
+ const legacy=Math.max(0,Number(loan.paidPrincipal||0)-recorded);
+ loan.paidPrincipal=Math.min(Number(loan.principal),Math.max(0,Math.round((legacy+recorded-Number(entry.amount)+newAmount)*100)/100));
+ if(!remove)return;
+ const count=Number(loan.paidCount||0);
+ loan.paidCount=Math.max(0,count-1);
+ if(loan.tenure && count>=loan.tenure && loan.paidCount<loan.tenure && loan.closedBy!=='manual')loan.closed=false;
+ if(entry.followingDue && loan.nextDue===entry.followingDue)loan.nextDue=entry.installmentDue;
+}
+
+window.payEmi=id=>{
+ let l=db.loans.find(x=>x.id===id);if(!l||l.closed)return;
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">EMI जमा करें (${esc(l.bank)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <form id="payEmiForm">
+   <label>इस महीने कितनी EMI जमा की? (₹) *</label><input id="peAmt" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
+   <label>EMI जमा करने की तारीख *</label><input id="peDate" type="date" value="${today()}" required>
+   <div class="two"><button type="submit" class="btn">EMI सेव करें</button><button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button></div>
+  </form>
+ `;
+ $('payEmiForm').onsubmit=e=>{
+  e.preventDefault();
+  let amount=Number($('peAmt').value),dt=$('peDate').value||today();
+  if(!Number.isFinite(amount)||amount<=0){showToast('सही रकम लिखें');return;}
+  l.paidCount=Number(l.paidCount||0)+1;
+  l.paidPrincipal=Math.min(Number(l.principal),Number(l.paidPrincipal||0)+amount);
+  const anchor=l.scheduleAnchor||l.firstDue;
+  const current=l.nextDue||l.firstDue;
+  const months=(Number(current.slice(0,4))-Number(anchor.slice(0,4)))*12+Number(current.slice(5,7))-Number(anchor.slice(5,7));
+  l.nextDue=addMonthsIso(anchor,months+1);
+  db.entries.push({id:newId(),type:'repay',repayType:'principal',personId:null,loanId:l.id,amount,date:dt,installmentDue:current,followingDue:l.nextDue,note:`${l.bank} EMI · ${l.purpose}`,method:'बैंक EMI'});
+  if(l.tenure&&l.paidCount>=l.tenure){l.closed=true;l.closedBy='tenure';}
+  closeAppModal();persist();
+  showToast('EMI सेव हो गई। अगली तारीख: '+l.nextDue);
+ };
+ $('appModal').classList.add('open');
+};
+
+window.editLoan=id=>{
+ let l=db.loans.find(x=>x.id===id);if(!l)return;
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><h3 id="amTitle">लोन बदलें (${esc(l.bank)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <form id="editLoanForm">
+   <label>मासिक EMI रकम (₹) *</label><input id="elEmi" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
+   <label>अगली EMI की तारीख *</label><input id="elDue" type="date" value="${esc(l.nextDue||l.firstDue)}" required>
+   <div class="two"><button type="submit" class="btn">सेव करें</button><button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button></div>
+  </form>
+ `;
+ $('editLoanForm').onsubmit=e=>{
+  e.preventDefault();
+  let n=Number($('elEmi').value);
+  if(n<=0){showToast('रकम सही नहीं है');return;}
+  l.emi=n;l.nextDue=$('elDue').value||l.nextDue;l.scheduleAnchor=l.nextDue;
+  closeAppModal();persist();showToast('लोन अपडेट हो गया।');
+ };
+ $('appModal').classList.add('open');
+};
+
+window.closeLoan=id=>{
+ openConfirm('लोन पूरा करें?','क्या यह लोन पूरा चुका दिया गया है?',()=>{let l=db.loans.find(x=>x.id===id);if(l){l.closed=true;l.closedBy='manual';persist();showToast('लोन पूरा चिह्नित किया गया।');}});
+};
+window.deleteLoan=id=>{
+ openConfirm('लोन हटाएँ?','क्या आप यह लोन रिकॉर्ड हटाना चाहते हैं?',()=>{db.loans=db.loans.filter(x=>x.id!==id);persist();showToast('लोन रिकॉर्ड हटाया गया।');});
+};
+
+$('notifyBtn').onclick=async()=>{
+ if(window.DiaryAndroid){window.DiaryAndroid.requestNotifications();return;}
+ if(!('Notification'in window)){showToast('इस ब्राउज़र में नोटिफिकेशन उपलब्ध नहीं है।');return;}
+ try{let p=await Notification.requestPermission();renderLoans();showToast(p==='granted'?'नोटिफिकेशन चालू हो गया।':'नोटिफिकेशन अनुमति नहीं मिली।');}catch(e){showToast('नोटिफिकेशन चालू नहीं हो पाया।');}
+};
+function checkEmiReminders(){
+ const native=window.DiaryAndroid;
+ if(native?!native.notificationsEnabled():!('Notification'in window)||Notification.permission!=='granted')return;
+ let t=today();
+ db.loans.filter(l=>!l.closed&&l.nextDue&&daysUntil(l.nextDue)<=1&&daysUntil(l.nextDue)>=0&&l.remindedFor!==t).forEach(l=>{
+  try{
+   const body=`${l.bank}: ${fmt(l.emi)} की EMI ${l.nextDue} को देनी है।`;
+   if(native)native.notify('EMI रिमाइंडर',body);
+   else new Notification('EMI रिमाइंडर',{body});
+   l.remindedFor=t;
+   localStorage.setItem(KEY,JSON.stringify(db));
+  }catch(e){}
+ });
+}
+
+renderQuickCatChips();render();checkEmiReminders();setInterval(checkEmiReminders,60*60*1000);
+</script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
+</body></html>

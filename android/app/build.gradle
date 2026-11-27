@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'in.shaadidiary.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'in.shaadidiary.app'
+        minSdk 30
+        targetSdk 34
+        versionCode 3
+        versionName '1.1.0'
+    }
+    sourceSets.main.assets.srcDirs = ['../../web']
+}
