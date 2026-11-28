@@ -124,6 +124,7 @@ function validDiary(data) {
     adminPage=0;
     $('adminOpen').hidden=true;
     $('adminTerm').value='';
+    $('adminFilter').value='list';
     adminOutput.replaceChildren();
   }
   function adminRpc(action,fields={}){
@@ -144,7 +145,7 @@ function validDiary(data) {
     const generation=++adminGeneration;
     adminOutput.textContent='लोड हो रहा है…';
     try{
-      const data=await adminRpc(account?'detail':'list',account?{target:account.id}:{term:$('adminTerm').value.trim(),page_no:adminPage});
+      const [data,overview]=await Promise.all([adminRpc(account?'detail':$('adminFilter').value,account?{target:account.id}:{term:$('adminTerm').value.trim(),page_no:adminPage}),account?null:adminRpc('overview')]);
       if(generation!==adminGeneration)return;
       adminOutput.replaceChildren();
       if(account){
@@ -170,6 +171,11 @@ function validDiary(data) {
           catch{if(generation===adminGeneration)adminOutput.append(element('p','हिसाब फिर खोलकर जाँचें।'));}
         }));
       }else{
+        const counts=document.createElement('div');counts.className='vh-metrics';
+        for(const [label,value] of [['कुल खाते',overview.accounts],['सिंक हुई डायरी',overview.synced],['जाँच बाकी',overview.pending],['अभी सिंक नहीं हुई',overview.empty]]){
+          const item=document.createElement('div');item.append(element('small',label),element('b',value));counts.append(item);
+        }
+        adminOutput.append(counts);
         if(!data.length)adminOutput.append(element('p','कोई खाता नहीं मिला।'));
         for(const row of data.slice(0,25)){
           const line=document.createElement('div');line.className='admin-line';
@@ -182,6 +188,7 @@ function validDiary(data) {
     }catch{if(generation===adminGeneration)adminOutput.textContent='एडमिन डेटा नहीं खुला। अनुमति और कनेक्शन जाँचें।';}
   }
   $('adminOpen').onclick=()=>{go('adminView');adminLoad();};
+  $('adminFilter').onchange=()=>{adminPage=0;adminLoad();};
   $('adminSearch').onsubmit=event=>{event.preventDefault();adminPage=0;adminLoad();};
 
   function start(account) {

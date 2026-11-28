@@ -412,7 +412,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <small id="diaryRefreshStatus" role="status"></small>
  </div>
 </header>
-<main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
+<main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><label for="adminFilter">डायरी की स्थिति</label><select id="adminFilter"><option value="list">सभी खाते</option><option value="pending">जाँच बाकी</option><option value="reviewed">जाँची हुई</option><option value="empty">अभी सिंक नहीं हुई</option></select><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
 <section id="overview" class="view active">
  <!-- 1. Executive KPI Strip -->
  <div class="stats">
@@ -598,12 +598,12 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 
 <section id="records" class="view">
  <section class="panel"><h2><span class="h2-left">📚 पूरा हिसाब</span></h2>
-  <label for="search">हिसाब खोजें</label><input id="search" type="search" placeholder="नाम, मोबाइल, दुकानदार या नोट">
+  <label for="reportMonth">महीने का हिसाब</label><input id="reportMonth" type="month"><label for="search">हिसाब खोजें</label><input id="search" type="search" placeholder="नाम, मोबाइल, दुकानदार या नोट">
   <label for="typeFilter">एंट्री का प्रकार</label><select id="typeFilter"><option value="all">सभी रिकॉर्ड</option><option value="borrow">उधार लिया</option><option value="expense">शादी खर्च</option><option value="repay">सभी वापसी और EMI</option><option value="emi">सिर्फ़ बैंक EMI</option></select>
   <div class="two"><div><label for="recordFrom">इस तारीख से</label><input type="date" id="recordFrom"></div><div><label for="recordTo">इस तारीख तक</label><input type="date" id="recordTo"></div></div>
   <div class="record-summary"><span id="recordCount" role="status"></span><button type="button" id="resetFilters" class="budget-btn" hidden>फ़िल्टर हटाएँ</button></div>
   <button id="filteredCsv" type="button" class="budget-btn" hidden>चुना हुआ हिसाब CSV में लें</button>
-  <div id="allRecords"></div>
+  <div id="reportTotals" class="vh-metrics"></div><div id="allRecords"></div>
  </section>
  <section class="panel" id="cloudPanel">
  <h2>क्लाउड बैकअप</h2>
@@ -1028,6 +1028,9 @@ function renderRecords(){
  const invalid=from && to && from>to;
  const active=$('search').value.trim() || $('typeFilter').value!=='all' || from || to;
  const rows=filteredEntries();
+ const totals={borrow:0,expense:0,repay:0,emi:0};
+ for(const row of rows){const key=row.loanId||row.method==='बैंक EMI'?'emi':row.type;totals[key]+=Number(row.amount)||0;}
+ $('reportTotals').innerHTML=invalid?'':[['उधार लिया','borrow'],['शादी खर्च','expense'],['उधार लौटाया','repay'],['EMI जमा','emi']].map(([label,key])=>'<div><small>'+label+'</small><b>'+fmt(totals[key])+'</b></div>').join('');
  $('resetFilters').hidden=!active;
  $('filteredCsv').hidden=!active || !rows.length;
  $('recordTo').setAttribute('aria-invalid',String(!!invalid));
@@ -1035,7 +1038,7 @@ function renderRecords(){
  $('allRecords').innerHTML=rows.length?rows.map(itemHtml).join(''):invalid?'':'<div class="empty">कोई रिकॉर्ड नहीं मिला।</div>';
 }
 function clearFilters(){
- for(const id of ['search','recordFrom','recordTo'])$(id).value='';
+ for(const id of ['search','recordFrom','recordTo','reportMonth'])$(id).value='';
  $('typeFilter').value='all';
  renderRecords();
 }
@@ -1453,7 +1456,15 @@ $('repayForm').onsubmit=e=>{
 };
 
 $('search').oninput=renderRecords;
-for(const id of ['typeFilter','recordFrom','recordTo'])$(id).onchange=renderRecords;
+$('typeFilter').onchange=renderRecords;
+for(const id of ['recordFrom','recordTo'])$(id).onchange=()=>{$('reportMonth').value='';renderRecords();};
+$('reportMonth').onchange=()=>{
+ const month=$('reportMonth').value;
+ const [year,num]=month.split('-').map(Number);
+ $('recordFrom').value=month?month+'-01':'';
+ $('recordTo').value=month?month+'-'+new Date(year,num,0).getDate():'';
+ renderRecords();
+};
 $('resetFilters').onclick=clearFilters;
 function download(blob,name){
  if(window.DiaryAndroid){blob.text().then(data=>window.DiaryAndroid.saveDocument(name,blob.type.split(';')[0],data));return;}
