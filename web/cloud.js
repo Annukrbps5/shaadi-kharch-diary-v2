@@ -115,16 +115,88 @@ function validDiary(data) {
     return null;
   }
 
+
+  let adminGeneration=0;
+  let adminPage=0;
+  const adminOutput=$('adminOutput');
+  function clearAdmin(){
+    adminGeneration++;
+    adminPage=0;
+    $('adminOpen').hidden=true;
+    $('adminTerm').value='';
+    adminOutput.replaceChildren();
+  }
+  function adminRpc(action,fields={}){
+    return request('/rest/v1/rpc/vivah_console',{method:'POST',payload:{action,...fields}});
+  }
+  function element(tag,text){
+    const node=document.createElement(tag);
+    node.textContent=text;
+    return node;
+  }
+  function adminButton(label,click){
+    const button=element('button',label);
+    button.type='button';button.className='budget-btn';button.onclick=click;
+    return button;
+  }
+  const adminFields={name:'नाम',phone:'मोबाइल',dueDate:'वापसी की तारीख',amount:'रकम',category:'श्रेणी',date:'तारीख',note:'नोट',interestRate:'मासिक ब्याज दर',payee:'दुकानदार',pendingAmount:'बाकी रकम',vendorDue:'बिल की तारीख',bank:'बैंक',purpose:'उद्देश्य',principal:'मूलधन',emi:'किस्त',nextDue:'अगली किस्त',method:'तरीका',type:'प्रकार',personId:'ग्राहक',loanId:'लोन'};
+  async function adminLoad(account){
+    const generation=++adminGeneration;
+    adminOutput.textContent='लोड हो रहा है…';
+    try{
+      const data=await adminRpc(account?'detail':'list',account?{target:account.id}:{term:$('adminTerm').value.trim(),page_no:adminPage});
+      if(generation!==adminGeneration)return;
+      adminOutput.replaceChildren();
+      if(account){
+        adminOutput.append(adminButton('‹ खातों पर लौटें',()=>adminLoad()),element('h3',account.name||account.contact));
+        if(!data?.payload){adminOutput.append(element('p','इस खाते में अभी कोई सिंक हुई डायरी नहीं है।'));return;}
+        const d=data.payload;
+        adminOutput.append(element('p','बजट '+fmt(d.budget||0)+' · अंतिम सिंक '+new Date(data.saved_at).toLocaleString('hi-IN')));
+        for(const [label,rows] of [['ग्राहक',d.people],['लेन-देन',d.entries],['लोन और EMI',d.loans]]){
+          const group=document.createElement('details');
+          group.append(element('summary',label+' ('+(rows||[]).length+')'));
+          for(const row of rows||[]){
+            const info=element('p',Object.entries(row).filter(([k,v])=>k!=='id'&&v!=null&&v!=='').map(([k,v])=>{
+              if(k==='personId')v=d.people.find(p=>p.id===v)?.name||v;
+              if(k==='loanId')v=d.loans?.find(l=>l.id===v)?.bank||v;
+              return (adminFields[k]||k)+' · '+String(v);
+            }).join('\n'));
+            info.className='admin-fields';group.append(info);
+          }
+          adminOutput.append(group);
+        }
+        adminOutput.append(adminButton('यह हिसाब जाँचा हुआ दर्ज करें',async()=>{
+          try{await adminRpc('review',{target:account.id,stamp:data.saved_at});if(generation===adminGeneration)adminLoad();}
+          catch{if(generation===adminGeneration)adminOutput.append(element('p','हिसाब फिर खोलकर जाँचें।'));}
+        }));
+      }else{
+        if(!data.length)adminOutput.append(element('p','कोई खाता नहीं मिला।'));
+        for(const row of data.slice(0,25)){
+          const line=document.createElement('div');line.className='admin-line';
+          const name=element('strong',row.name||'खाता');name.append(element('small',row.contact||''),element('small',row.reviewed?'जाँचा हुआ':row.saved_at?'जाँच बाकी':'डायरी खाली'));
+          line.append(name,adminButton('हिसाब देखें',()=>adminLoad(row)));adminOutput.append(line);
+        }
+        if(adminPage)adminOutput.append(adminButton('पिछले खाते',()=>{adminPage--;adminLoad();}));
+        if(data.length>25)adminOutput.append(adminButton('अगले खाते',()=>{adminPage++;adminLoad();}));
+      }
+    }catch{if(generation===adminGeneration)adminOutput.textContent='एडमिन डेटा नहीं खुला। अनुमति और कनेक्शन जाँचें।';}
+  }
+  $('adminOpen').onclick=()=>{go('adminView');adminLoad();};
+  $('adminSearch').onsubmit=event=>{event.preventDefault();adminPage=0;adminLoad();};
+
   function start(account) {
     if (!account?.access_token || !account.user?.id) throw new Error('लॉग इन पूरा नहीं हुआ।');
     session = account;
+    clearAdmin();
+    const adminCheck=adminGeneration;
+    adminRpc("access").then(value=>{if(adminCheck===adminGeneration) $( "adminOpen" ).hidden=value!==true;}).catch(()=>{});
     try { sessionStorage.setItem(sessionKey,JSON.stringify(account)); } catch {}
     KEY = LEGACY_KEY+':'+account.user.id;
     const local = readDiary(KEY);
     ancestor = local ? readDiary(KEY+':synced') : null;
     db = local || emptyDiary();
     const name=String(account.user.user_metadata?.full_name || '').trim();
-    $('diaryGreeting').textContent=name ? name+' की डायरी' : 'आपकी शादी का हिसाब';
+    $('diaryGreeting').textContent=name ? name+' की डायरी' : 'शादी का हर हिसाब, एक जगह।';
     render();
     go('overview');
     checkEmiReminders();
@@ -132,6 +204,7 @@ function validDiary(data) {
   }
 
   function end() {
+    clearAdmin();
     session = undefined;
     KEY = LEGACY_KEY;
     clearTimeout(syncTimer);

@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#531b30"><meta name="description" content="शादी का बजट, खर्च, उधार और आने वाले भुगतान एक डायरी में सँभालें।"><title>शादी खर्च डायरी</title>
+<meta name="theme-color" content="#531b30"><meta name="description" content="शादी का बजट, खर्च, उधार और आने वाले भुगतान एक डायरी में सँभालें।"><title>Vivah Khata</title><link rel="icon" href="vivah-logo.png">
 <style>
 :root{
   --brand:#0c4a3e;--brand-deep:#062922;--brand-soft:#e8f4ef;--brand-border:#c4ddd0;
@@ -363,8 +363,8 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <body class="diary-locked">
 <section id="accountGate" class="account-gate" aria-labelledby="accountTitle">
  <div class="wedding-cover">
-  <div class="cover-mark" aria-hidden="true">श</div>
-  <div class="cover-copy"><h1>शादी खर्च<br>डायरी</h1><p>बजट, बुकिंग और उधार का हिसाब।</p></div>
+  <img class="vivah-cover-logo" src="vivah-logo.png" alt="">
+  <div class="cover-copy"><h1>Vivah Khata</h1><p>शादी का हर हिसाब, एक जगह।</p></div>
  </div>
  <div class="account-sheet">
   <div class="account-modes" role="group" aria-label="अकाउंट विकल्प">
@@ -392,7 +392,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </section>
 <dialog id="apkDialog" class="apk-dialog panel" aria-labelledby="apkTitle">
  <h2 id="apkTitle">Android ऐप डाउनलोड करें</h2>
- <p>शादी खर्च डायरी अपने Android फोन पर इस्तेमाल करें।</p>
+ <p>Vivah Khata अपने Android फोन पर इस्तेमाल करें।</p>
  <div class="apk-dialog-actions">
   <a class="btn" href="shaadi-kharch-diary.apk" download>APK डाउनलोड करें</a>
   <form method="dialog"><button class="btn secondary" type="submit">अभी नहीं</button></form>
@@ -400,37 +400,19 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </dialog>
 <header>
  <div class="brandline">
-  <div class="brandmark" aria-label="शादी खर्च डायरी लोगो">
-   <svg viewBox="0 0 80 80" role="img" aria-label="खाता-बही और सिक्का">
-    <defs>
-     <linearGradient id="goldFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9a94f"/><stop offset="1" stop-color="#9c6824"/></linearGradient>
-     <linearGradient id="bookFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d7e8df"/></linearGradient>
-     <linearGradient id="coverFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a44562"/><stop offset="1" stop-color="#571c34"/></linearGradient>
-    </defs>
-    <ellipse cx="40" cy="69" rx="27" ry="5" fill="#092f28" opacity=".34"/>
-    <path d="M13 20Q13 16 18 17L39 22V61L18 56Q13 55 13 50Z" fill="url(#coverFace)" stroke="#092f28" stroke-width="1.5"/>
-    <path d="M40 22L62 16Q67 15 67 20V50Q67 55 62 56L40 62Z" fill="url(#bookFace)" stroke="#b7d0c4" stroke-width="1.5"/>
-    <path d="M39 22V62" stroke="#d3e4dc" stroke-width="3"/>
-    <path d="M19 27L33 30M19 34L33 37M19 41L33 44" stroke="#b8d9cb" stroke-width="2.3" stroke-linecap="round"/>
-    <path d="M47 29L59 26M47 36L59 33M47 43L57 41" stroke="#8aa99b" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="55" cy="16" r="14" fill="#6b471b" opacity=".4"/>
-    <circle cx="54" cy="14" r="13" fill="url(#goldFace)" stroke="#fff0bd" stroke-width="1.5"/>
-    <circle cx="54" cy="14" r="9.5" fill="none" stroke="#9b6b2c" stroke-width="1"/>
-    <path d="M50 9h8M50 12h8M51 9c6 0 6 7-1 7l7 6" fill="none" stroke="#80551f" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M14 20Q15 17 19 18L39 23V27L19 22Q15 21 14 24Z" fill="#fff" opacity=".22"/>
-   </svg>
+  <div class="brandmark" aria-label="Vivah Khata लोगो"><img src="vivah-logo.png" alt="">
   </div>
-  <div class="brandcopy"><h1>शादी खर्च डायरी</h1><p id="diaryGreeting">आपकी शादी का हिसाब</p></div>
+  <div class="brandcopy"><h1>Vivah Khata</h1><p id="diaryGreeting">आपकी शादी का हिसाब</p></div>
   <div class="header-actions">
    <button type="button" class="private-tag" onclick="go('records')" title="पूरा हिसाब व बैकअप">हिसाब / बैकअप</button>
   </div>
  </div>
- <div class="sync-header">
+ <div class="sync-header"><button type="button" id="adminOpen" class="private-tag" hidden>एडमिन पैनल</button>
   <button type="button" class="private-tag" id="diaryRefresh">↻ रिफ्रेश</button>
   <small id="diaryRefreshStatus" role="status"></small>
  </div>
 </header>
-<main>
+<main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
 <section id="overview" class="view active">
  <!-- 1. Executive KPI Strip -->
  <div class="stats">
@@ -1081,7 +1063,7 @@ window.openCustomerModal=(pid,startInEdit=false,showNotifyBox=false)=>{
 };
 
 function buildReminderText(p,ps){
- let lines=[`नमस्ते ${p.name},`,`शादी खर्च डायरी के अनुसार आपका हिसाब:`];
+ let lines=[`नमस्ते ${p.name},`,`Vivah Khata के अनुसार आपका हिसाब:`];
  lines.push(`• कुल उधार (मूलधन): ${fmt(ps.principal)}`);
  if(ps.interest>0){
   lines.push(`• कुल ब्याज: ${fmt(ps.interest)} (जमा: ${fmt(ps.interestPaid)}, बाकी ब्याज: ${fmt(ps.interestDue)})`);

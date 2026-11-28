@@ -30,7 +30,7 @@ public final class MainActivity extends Activity {
     private static final Map<String, String> ASSETS = Map.of(
         "/index.html", "text/html", "/pro.css", "text/css",
         "/cloud.js", "application/javascript", "/cloud-config.js", "application/javascript",
-        "/wedding-diary.webp", "image/webp"
+        "/wedding-diary.webp", "image/webp", "/vivah-logo.png", "image/png"
     );
     private static final int OPEN = 10;
     private static final int SAVE = 11;
@@ -56,7 +56,7 @@ public final class MainActivity extends Activity {
                 String file = uri.getPath();
                 try {
                     if (file != null && ASSETS.containsKey(file)) {
-                        return new WebResourceResponse(ASSETS.get(file), file.endsWith(".webp") ? null : "UTF-8", 200, "OK",
+                        return new WebResourceResponse(ASSETS.get(file), (file.endsWith(".webp") || file.endsWith(".png")) ? null : "UTF-8", 200, "OK",
                             Map.of("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'"),
                             getAssets().open(file.substring(1)));
                     }
@@ -132,8 +132,8 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void printReport() {
-            runOnUiThread(() -> getSystemService(PrintManager.class).print("Shaadi Diary",
-                web.createPrintDocumentAdapter("Shaadi Diary"), null));
+            runOnUiThread(() -> getSystemService(PrintManager.class).print("Vivah Khata",
+                web.createPrintDocumentAdapter("Vivah Khata"), null));
         }
 
         @JavascriptInterface public boolean notificationsEnabled() {

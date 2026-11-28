@@ -1,4 +1,4 @@
-# शादी खर्च डायरी
+# Vivah Khata — शादी का हर हिसाब, एक जगह
 
 The Hindi wedding ledger opens after sign-in. The Android app wraps the same interface and uses Android's file picker, export, print and foreground notification services.
 
