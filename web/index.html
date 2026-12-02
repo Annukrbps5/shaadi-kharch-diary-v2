@@ -414,6 +414,12 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </header>
 <main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><label for="adminFilter">डायरी की स्थिति</label><select id="adminFilter"><option value="list">सभी खाते</option><option value="pending">जाँच बाकी</option><option value="reviewed">जाँची हुई</option><option value="empty">अभी सिंक नहीं हुई</option></select><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
 <section id="overview" class="view active">
+<section class="panel"><h2>पैसा अभी किसके पास है?</h2><p>कुल मौजूद रकम <b id="walletTotal"></b></p><p id="walletSummary" class="desc"></p>
+<details><summary class="budget-btn">रकम भरें / पूरा हिसाब देखें</summary>
+<form id="walletForm"><label for="walletMode">क्या दर्ज करें?</label><select id="walletMode"><option value="set">रकम बदलें</option><option value="transfer">व्यक्ति से व्यक्ति ट्रांसफर</option></select>
+<label for="walletPerson">व्यक्ति</label><select id="walletPerson" required></select><div id="walletCustom" hidden><label for="walletNew">नया नाम</label><input id="walletNew" maxlength="80"></div>
+<div id="walletDestination" hidden><label for="walletTo">किसे दें?</label><select id="walletTo"></select></div><label for="walletAmount">रकम (₹)</label><input id="walletAmount" type="number" min="0" step=".01" required><button id="walletSubmit" class="btn">रकम बदलें</button></form>
+<h3>बदलावों का इतिहास</h3><label for="walletHistoryPerson">किसका हिसाब देखें?</label><select id="walletHistoryPerson"></select><div id="walletHistory"></div></details></section>
  <!-- 1. Executive KPI Strip -->
  <div class="stats">
   <div class="stat s-borrow">
@@ -508,8 +514,8 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <label>किससे उधार लिया? (नाम) *</label><input id="bName" required placeholder="जैसे: रमेश कुमार">
   <div class="two"><div><label>मोबाइल नंबर</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></div><div><label>कितना उधार? (₹) *</label><input id="bAmount" type="number" min="1" step=".01" required placeholder="रकम"></div></div>
   <div class="two"><div><label>तारीख</label><input id="bDate" type="date" required></div><div><label>वापसी की तारीख (वैकल्पिक)</label><input id="bDueDate" type="date"></div></div>
-  <label for="bHolder">उधार के पैसे किसके पास हैं? *</label>
-  <input id="bHolder" list="cashHolders" maxlength="80" required pattern=".*\S.*" placeholder="मम्मी, पापा, खुद या कोई और नाम">
+  <label for="bHolder">उधार किसने रखा? (वैकल्पिक)</label>
+  <input id="bHolder" list="cashHolders" maxlength="80" pattern=".*\S.*" placeholder="मम्मी, पापा, खुद या कोई और नाम">
   <datalist id="cashHolders"><option value="मम्मी"></option><option value="पापा"></option><option value="खुद"></option></datalist>
   <label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label>
   <input id="bInterest" type="number" min="0" step="0.01" placeholder="जैसे: 5 (बिना ब्याज के लिए खाली छोड़ें)">
@@ -523,7 +529,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <section id="expense" class="view">
  <section class="panel"><h2><span class="h2-left">🧾 शादी का खर्च जोड़ें</span></h2>
  <div class="chip-bar" id="quickCatChips" aria-label="जल्दी कैटेगरी चुनें"></div>
- <form id="expenseForm">
+ <form id="expenseForm"><label for="expensePayer">किसके पास से भुगतान किया?</label><select id="expensePayer"></select>
   <label>किस काम में खर्च किया? *</label>
   <select id="eCategory">
    <option>🍽️ कैटरिंग / हलवाई / खाना-पीना</option>
@@ -583,7 +589,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 
 <section id="repay" class="view">
  <section class="panel"><h2><span class="h2-left">💸 उधार / ब्याज वापस किया</span></h2>
- <form id="repayForm">
+ <form id="repayForm"><label for="repayPayer">किसके पास से भुगतान किया?</label><select id="repayPayer"></select>
   <label>किसको पैसे लौटाए? *</label><select id="rPerson" required><option value="">पहले उधार देने वाला चुनें</option></select>
   <div class="two">
    <div><label>किस मद में भुगतान? *</label><select id="rType"><option value="principal">मूलधन वापसी</option><option value="interest">ब्याज भुगतान</option></select></div>
@@ -817,7 +823,7 @@ function itemHtml(x){
  let pendingAmt=Number(x.pendingAmount||0);
  let pendingBadge=x.type==='expense'&&pendingAmt>0?`<span class="pill due-pill">एडवांस · ${fmt(pendingAmt)} बाकी</span>`:'';
  let interestDesc=ii.rate>0?`मासिक ब्याज: ${fmt(ii.monthly)} (${ii.months} माह ${ii.days} दिन)`:'';
- let sub=[x.date,typeName(x.type,x.repayType),interestDesc,x.type==='borrow'?`पैसे किसके पास हैं: ${x.cashHolder || 'दर्ज नहीं'}`:'',p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
+ let sub=[x.date,typeName(x.type,x.repayType),interestDesc,x.walletPayer?'भुगतान: '+x.walletPayer:'',x.type==='borrow'?`पैसे किसके पास हैं: ${x.cashHolder || 'दर्ज नहीं'}`:'',p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
  let settleBtn=x.type==='expense'&&pendingAmt>0?`<button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button>`:'';
  return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
 }
@@ -828,7 +834,7 @@ window.settleVendor=id=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">बाकी बिल चुकाएँ</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <p class="desc" style="margin:0 0 10px">${esc(x.category)}${x.payee?' · '+esc(x.payee):''} (कुल बाकी: ${fmt(x.pendingAmount)})</p>
-  <form id="settleVendorForm">
+  <form id="settleVendorForm">${walletPayerField('svPayer')}
    <label>अभी कितना भुगतान किया? (₹) *</label>
    <input id="svAmt" type="number" min=".01" step=".01" value="${esc(x.pendingAmount)}" required>
    <label for="svDate">भुगतान की तारीख</label><input id="svDate" type="date" min="${esc(x.date)}" value="${today() < x.date ? x.date : today()}" required>
@@ -843,8 +849,10 @@ window.settleVendor=id=>{
   const pay=Number($('svAmt').value);
   if(!Number.isFinite(pay)||pay<=0){showToast('सही रकम लिखें');return;}
   if(pay>Number(x.pendingAmount)){showToast('भुगतान बाकी रकम से अधिक है।');return;}
+  const walletPayer=$('svPayer').value;
+  if(!canPay(walletPayer,pay))return;
   const paymentId=newId();
-  db.entries.push({id:paymentId,type:'expense',category:x.category,payee:x.payee||'',date:$('svDate').value,amount:pay,settlementOf:x.id,note:'बाकी बिल का भुगतान',pendingAmount:0});
+  db.entries.push({id:paymentId,walletPayer,type:'expense',category:x.category,payee:x.payee||'',date:$('svDate').value,amount:pay,settlementOf:x.id,note:'बाकी बिल का भुगतान',pendingAmount:0});
   x.lastSettlementId=paymentId;
   x.pendingAmount=Math.max(0,Math.round((Number(x.pendingAmount)-pay)*100)/100);
   closeAppModal();persist();
@@ -925,6 +933,7 @@ function renderLoans(){
 }
 
 function render(){
+ renderWallet();
  let s=sums();$('sBorrow').textContent=fmt(s.borrow);$('sExpense').textContent=fmt(s.expense);$('sPaid').textContent=fmt(s.paid);$('sDue').textContent=fmt(Math.max(0,s.due));
  const outstandingInterest=db.people.reduce((total,p)=>total+personStats(p.id).interestDue,0);
  if(outstandingInterest>0){$('sInterestNote').textContent=`इसमें ${fmt(outstandingInterest)} बाकी ब्याज शामिल`;$('sInterestNote').style.display='block';}else{$('sInterestNote').style.display='none';}
@@ -1046,6 +1055,7 @@ function clearFilters(){
  renderRecords();
 }
 function resetDiaryForms(){
+ $('walletForm').reset();$('walletHistoryPerson').value='';$('walletForm').closest('details').open=false;walletMode();
  for(const id of ['borrowForm','expenseForm','repayForm','loanForm'])$(id).reset();
  for(const id of ['bDate','eDate','rDate','lStart','lFirstDue'])$(id).value=today();
  $('eCustomCatWrap').style.display='none';toggleVendorFields();
@@ -1089,7 +1099,7 @@ window.openCustomerPayModal=(pid,repayType,suggestedAmt,notePreset)=>{
  const defAmt=suggestedAmt!==undefined?suggestedAmt:(isInt?ps.interestDue:ps.principalDue);
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">${isInt?'💰 ब्याज जमा करें':'💸 मूलधन लौटाएँ'} (${esc(p.name)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
-  <form id="custPayForm">
+  <form id="custPayForm">${walletPayerField('cpPayer')}
    <label>${isInt?'ब्याज की रकम (₹) *':'मूलधन वापसी रकम (₹) *'}</label>
    <input id="cpAmt" type="number" min="1" step=".01" value="${esc(defAmt>0?defAmt:'')}" required placeholder="रकम लिखें">
    <div class="two">
@@ -1108,7 +1118,9 @@ window.openCustomerPayModal=(pid,repayType,suggestedAmt,notePreset)=>{
   e.preventDefault();
   const amt=Number($('cpAmt').value);
   if(!Number.isFinite(amt)||amt<=0){showToast('सही रकम लिखें');return;}
-  addEntry({
+  const walletPayer=$('cpPayer').value;
+  if(!canPay(walletPayer,amt))return;
+  addEntry({walletPayer,
    type:'repay',
    repayType:isInt?'interest':'principal',
    personId:pid,
@@ -1347,7 +1359,7 @@ window.editAmount=id=>{
  const isBorrow=x.type==='borrow',isExp=x.type==='expense';
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">एंट्री बदलें</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
-  <form id="editEntryForm">
+  <form id="editEntryForm">${isBorrow?'':walletPayerField('eePayer')}
    <label>रकम (₹) *</label><input id="eeAmt" type="number" min=".01" step=".01" value="${esc(x.amount)}" required>
    <label>तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
    ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
@@ -1359,12 +1371,15 @@ window.editAmount=id=>{
    </div>
   </form>
  `;
+ if(!isBorrow)$('eePayer').value=x.walletPayer||'';
  $('editEntryForm').onsubmit=e=>{
   e.preventDefault();
   let n=Number($('eeAmt').value);
   if(!Number.isFinite(n)||n<=0){showToast('सही रकम लिखें');return;}
+  if(!isBorrow&&!canPay($('eePayer').value,n,x))return;
   if(x.settlementOf && !adjustVendorBalance(x,n))return;
   if(x.loanId)adjustEmiPayment(x,n,false);
+  if(!isBorrow)x.walletPayer=$('eePayer').value;
   x.amount=n;
   x.date=$('eeDate').value||x.date;
   if(isBorrow){
@@ -1440,7 +1455,9 @@ $('expenseForm').onsubmit=e=>{
   category='📝 '+custom;
  }
  const pendingAmount=$('ePayStatus').value==='advance'?Math.max(0,Number($('ePending').value)||0):0;
- addEntry({type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()});
+ const walletPayer=$('expensePayer').value;
+  if(!canPay(walletPayer,amount))return;
+  addEntry({walletPayer,type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()});
  e.target.reset();$('eDate').value=today();
  $('eCustomCatWrap').style.display='none';toggleVendorFields();
  document.querySelectorAll('.cat-chip').forEach(ch=>ch.classList.remove('active'));
@@ -1452,7 +1469,9 @@ $('repayForm').onsubmit=e=>{
  let pid=$('rPerson').value,amount=Number($('rAmount').value),repayType=$('rType').value||'principal';
  if(!pid||amount<=0)return;
  const saveRepay=()=>{
-  addEntry({type:'repay',repayType,personId:pid,amount,date:$('rDate').value,method:$('rMethod').value,note:$('rNote').value.trim()});
+  const walletPayer=$('repayPayer').value;
+  if(!canPay(walletPayer,amount))return;
+  addEntry({walletPayer,type:'repay',repayType,personId:pid,amount,date:$('rDate').value,method:$('rMethod').value,note:$('rNote').value.trim()});
   e.target.reset();$('rDate').value=today();
   showToast(repayType==='interest'?'ब्याज भुगतान सेव हो गया।':'वापसी का रिकॉर्ड सेव हो गया।');
  };
@@ -1532,7 +1551,7 @@ window.payEmi=id=>{
  let l=db.loans.find(x=>x.id===id);if(!l||l.closed)return;
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">EMI जमा करें (${esc(l.bank)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
-  <form id="payEmiForm">
+  <form id="payEmiForm">${walletPayerField('pePayer')}
    <label>इस महीने कितनी EMI जमा की? (₹) *</label><input id="peAmt" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
    <label>EMI जमा करने की तारीख *</label><input id="peDate" type="date" value="${today()}" required>
    <div class="two"><button type="submit" class="btn">EMI सेव करें</button><button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button></div>
@@ -1542,13 +1561,15 @@ window.payEmi=id=>{
   e.preventDefault();
   let amount=Number($('peAmt').value),dt=$('peDate').value||today();
   if(!Number.isFinite(amount)||amount<=0){showToast('सही रकम लिखें');return;}
+  const walletPayer=$('pePayer').value;
+  if(!canPay(walletPayer,amount))return;
   l.paidCount=Number(l.paidCount||0)+1;
   l.paidPrincipal=Math.min(Number(l.principal),Number(l.paidPrincipal||0)+amount);
   const anchor=l.scheduleAnchor||l.firstDue;
   const current=l.nextDue||l.firstDue;
   const months=(Number(current.slice(0,4))-Number(anchor.slice(0,4)))*12+Number(current.slice(5,7))-Number(anchor.slice(5,7));
   l.nextDue=addMonthsIso(anchor,months+1);
-  db.entries.push({id:newId(),type:'repay',repayType:'principal',personId:null,loanId:l.id,amount,date:dt,installmentDue:current,followingDue:l.nextDue,note:`${l.bank} EMI · ${l.purpose}`,method:'बैंक EMI'});
+  db.entries.push({id:newId(),walletPayer,type:'repay',repayType:'principal',personId:null,loanId:l.id,amount,date:dt,installmentDue:current,followingDue:l.nextDue,note:`${l.bank} EMI · ${l.purpose}`,method:'बैंक EMI'});
   if(l.tenure&&l.paidCount>=l.tenure){l.closed=true;l.closedBy='tenure';}
   closeAppModal();persist();
   showToast('EMI सेव हो गई। अगली तारीख: '+l.nextDue);
@@ -1602,6 +1623,85 @@ function checkEmiReminders(){
   }catch(e){}
  });
 }
+
+
+const walletDefaults=['Mummy','Papa','Self'];
+function cashBook(){
+ const balances=new Map(walletDefaults.map(name=>[name,0])), history=[];
+ function post(name,paisa,date,label){
+  balances.set(name,(balances.get(name)||0)+paisa);
+  history.push({name,paisa,date,label});
+ }
+ for(const move of db.walletMoves||[]){
+  if(move.kind==='set')post(move.name,move.delta,move.date,'रकम बदली → '+fmt(move.target/100));
+  else{
+   post(move.name,-move.paisa,move.date,move.to+' को ट्रांसफर');
+   post(move.to,move.paisa,move.date,move.name+' से ट्रांसफर');
+  }
+ }
+ for(const row of db.entries){
+  if(row.walletPayer && (row.type==='expense'||row.type==='repay'))
+   post(row.walletPayer,-Math.round(row.amount*100),row.date,row.category||row.note||'भुगतान');
+ }
+ return {balances,history};
+}
+function walletOptions(balances,blank){
+ return (blank?'<option value="">'+blank+'</option>':'')+Array.from(balances,([name,sum])=>'<option value="'+esc(name)+'">'+esc(name)+' · '+fmt(sum/100)+'</option>').join('');
+}
+function walletPayerField(id){
+ const options=walletOptions(cashBook().balances,'व्यक्ति नहीं चुना');
+ return '<label for="'+id+'">किसके पास से भुगतान किया?</label><select id="'+id+'">'+options+'</select>';
+}
+function canPay(name,amount,old){
+ if(!name)return true;
+ const available=(cashBook().balances.get(name)||0)+(old?.walletPayer===name?Math.round(old.amount*100):0);
+ if(Math.round(amount*100)<=available)return true;
+ showToast(name+' के पास पर्याप्त रकम नहीं है।');return false;
+}
+function renderWallet(){
+ const {balances,history}=cashBook();
+ $('walletTotal').textContent=fmt([...balances.values()].reduce((a,b)=>a+b,0)/100);
+ $('walletSummary').textContent=Array.from(balances,([n,v])=>n+' '+fmt(v/100)).join(' · ');
+ for(const id of ['walletPerson','walletTo','walletHistoryPerson','expensePayer','repayPayer']){
+  const field=$(id), before=field.value;
+  const blank=id==='walletHistoryPerson'?'सभी व्यक्ति':id==='walletTo'?'किसे दें?':id==='walletPerson'?'व्यक्ति चुनें':'व्यक्ति नहीं चुना';
+  field.innerHTML=walletOptions(balances,blank);
+  if(id==='walletPerson')field.add(new Option('Other / नया नाम','__new__'));
+  field.value=before;
+ }
+ const name=$('walletHistoryPerson').value;
+ const items=history.filter(row=>!name||row.name===name).reverse().sort((a,b)=>b.date.localeCompare(a.date));
+ $('walletHistory').innerHTML=items.map(row=>'<div class="rowitem"><div><b>'+esc(row.name)+'</b><div class="desc">'+esc(row.date)+' · '+esc(row.label)+'</div></div><b>'+fmt(row.paisa/100)+'</b></div>').join('')||'<p class="desc">अभी कोई बदलाव दर्ज नहीं है।</p>';
+}
+$('walletHistoryPerson').onchange=renderWallet;
+function walletMode(){
+ const transfer=$('walletMode').value==='transfer';
+ $('walletDestination').hidden=!transfer;
+ const other=$('walletPerson').value==='__new__';
+ $('walletCustom').hidden=!other;
+ $('walletNew').required=other;
+ $('walletTo').required=transfer;
+ $('walletAmount').min=transfer?'0.01':'0';
+ $('walletSubmit').textContent=transfer?'ट्रांसफर करें':'रकम बदलें';
+}
+$('walletPerson').onchange=$('walletMode').onchange=walletMode;
+$('walletForm').onsubmit=e=>{
+ e.preventDefault();
+ const balances=cashBook().balances;
+ let name=$('walletPerson').value==='__new__'?$('walletNew').value.trim():$('walletPerson').value;
+ if(!name||name==='__new__'){showToast('व्यक्ति का नाम लिखें');return;}
+ name=[...balances.keys()].find(n=>n.toLowerCase()===name.toLowerCase())||name;
+ const paisa=Math.round(Number($('walletAmount').value)*100);
+ if(!Number.isSafeInteger(paisa)||paisa<0)return;
+ const move={id:newId(),date:today(),name,kind:$('walletMode').value};
+ if(move.kind==='transfer'){
+  const to=$('walletTo').value;
+  if(!balances.has(to)||name===to||!paisa||paisa>(balances.get(name)||0)){showToast('अलग व्यक्ति और उपलब्ध रकम चुनें।');return;}
+  Object.assign(move,{to,paisa});
+ }else Object.assign(move,{target:paisa,delta:paisa-(balances.get(name)||0)});
+ (db.walletMoves||=[]).push(move);
+ $('walletForm').reset();walletMode();persist();showToast('हिसाब सेव हो गया।');
+};
 
 renderQuickCatChips();render();checkEmiReminders();setInterval(checkEmiReminders,60*60*1000);
 </script>

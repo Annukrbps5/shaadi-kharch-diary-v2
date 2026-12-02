@@ -10,13 +10,15 @@ function validDiary(data) {
   const fields = (row, names) => names.every(name => row[name] == null || typeof row[name] === 'string');
   const rows = (list, check) => Array.isArray(list) && list.every(row => row && id(row.id) && check(row)) &&
     new Set(list.map(row => row.id)).size === list.length;
-  return !!data && (data.budget == null || money(data.budget)) &&
+  const name = v => typeof v==='string' && v.trim().length>0 && v.length<=80;
+  const cents = v => Number.isSafeInteger(v) && v>=0;
+  return !!data && (data.walletMoves==null || rows(data.walletMoves,m=>date(m.date) && name(m.name) && (m.kind==='set' ? cents(m.target)&&Number.isSafeInteger(m.delta) : m.kind==='transfer'&&name(m.to)&&m.to!==m.name&&cents(m.paisa)&&m.paisa>0))) && (data.budget == null || money(data.budget)) &&
     rows(data.people, p => typeof p.name === 'string' && optionalDate(p.dueDate) && fields(p,['phone','note'])) &&
     rows(data.entries, e => ['borrow','expense','repay'].includes(e.type) && date(e.date) && money(e.amount) &&
       (e.personId == null || id(e.personId)) && (e.loanId == null || id(e.loanId)) &&
       (e.settlementOf == null || id(e.settlementOf)) && optionalDate(e.vendorDue) && optionalDate(e.installmentDue) && optionalDate(e.followingDue) &&
       (e.pendingAmount == null || money(e.pendingAmount)) && (e.interestRate == null || money(e.interestRate)) &&
-      fields(e,['category','note','payee','method','repayType'])) &&
+      fields(e,['walletPayer','category','note','payee','method','repayType'])) &&
     (data.loans == null || rows(data.loans, l => date(l.start) && date(l.firstDue) && money(l.principal) && money(l.emi) &&
       (l.nextDue == null || date(l.nextDue)) && (l.scheduleAnchor == null || date(l.scheduleAnchor)) &&
       ['paidCount','paidPrincipal','rate','tenure'].every(key=>l[key]==null || l[key]==='' || money(l[key])) &&
@@ -273,6 +275,8 @@ function validDiary(data) {
       merged[field]=[...new Set([...a.keys(),...b.keys(),...c.keys()])].sort()
         .map(id=>pick(a.get(id),b.get(id),c.get(id))).filter(Boolean);
     }
+    const moves=pick(local.walletMoves||[],remote.walletMoves||[],previous.walletMoves||[]);
+    if(moves.length)merged.walletMoves=moves;
     merged.budget=pick(Number(local.budget),Number(remote.budget),Number(previous.budget));
     return {merged,changed:!equal(merged,remote)};
   }
