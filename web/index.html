@@ -508,6 +508,9 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <label>किससे उधार लिया? (नाम) *</label><input id="bName" required placeholder="जैसे: रमेश कुमार">
   <div class="two"><div><label>मोबाइल नंबर</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></div><div><label>कितना उधार? (₹) *</label><input id="bAmount" type="number" min="1" step=".01" required placeholder="रकम"></div></div>
   <div class="two"><div><label>तारीख</label><input id="bDate" type="date" required></div><div><label>वापसी की तारीख (वैकल्पिक)</label><input id="bDueDate" type="date"></div></div>
+  <label for="bHolder">उधार के पैसे किसके पास हैं? *</label>
+  <input id="bHolder" list="cashHolders" maxlength="80" required pattern=".*\S.*" placeholder="मम्मी, पापा, खुद या कोई और नाम">
+  <datalist id="cashHolders"><option value="मम्मी"></option><option value="पापा"></option><option value="खुद"></option></datalist>
   <label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label>
   <input id="bInterest" type="number" min="0" step="0.01" placeholder="जैसे: 5 (बिना ब्याज के लिए खाली छोड़ें)">
   <div id="bInterestPreview" class="interest-preview" style="display:none"></div>
@@ -814,7 +817,7 @@ function itemHtml(x){
  let pendingAmt=Number(x.pendingAmount||0);
  let pendingBadge=x.type==='expense'&&pendingAmt>0?`<span class="pill due-pill">एडवांस · ${fmt(pendingAmt)} बाकी</span>`:'';
  let interestDesc=ii.rate>0?`मासिक ब्याज: ${fmt(ii.monthly)} (${ii.months} माह ${ii.days} दिन)`:'';
- let sub=[x.date,typeName(x.type,x.repayType),interestDesc,p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
+ let sub=[x.date,typeName(x.type,x.repayType),interestDesc,x.type==='borrow'?`पैसे किसके पास हैं: ${x.cashHolder || 'दर्ज नहीं'}`:'',p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
  let settleBtn=x.type==='expense'&&pendingAmt>0?`<button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button>`:'';
  return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
 }
@@ -1019,7 +1022,7 @@ function filteredEntries(){
  return db.entries.filter(row=>{
   const p=people.get(row.personId);
   const matchesType=kind==='all' || (kind==='emi'?!!row.loanId || row.method==='बैंक EMI':row.type===kind);
-  const matchesText=!q || [p?.name,p?.phone,row.payee,row.category,row.note,row.method,row.amount,row.date,typeName(row.type,row.repayType)].some(value=>String(value??'').toLocaleLowerCase().includes(q));
+  const matchesText=!q || [p?.name,p?.phone,row.payee,row.category,row.cashHolder,row.note,row.method,row.amount,row.date,typeName(row.type,row.repayType)].some(value=>String(value??'').toLocaleLowerCase().includes(q));
   return matchesType && matchesText && (!from || row.date>=from) && (!to || row.date<=to);
  }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 }
@@ -1347,7 +1350,7 @@ window.editAmount=id=>{
   <form id="editEntryForm">
    <label>रकम (₹) *</label><input id="eeAmt" type="number" min=".01" step=".01" value="${esc(x.amount)}" required>
    <label>तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
-   ${isBorrow?`<label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
+   ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
    ${isExp&&!x.settlementOf?`<label for="eePend">बाकी देना है (₹, वैकल्पिक)</label><input id="eePend" type="number" min="0" step="0.01" value="${esc(x.pendingAmount||'')}" placeholder="0 या खाली"><label for="eeVendorDue">बाकी बिल की तारीख</label><input id="eeVendorDue" type="date" value="${esc(x.vendorDue||'')}">`:''}
    <label>नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
    <div class="two">
@@ -1364,7 +1367,10 @@ window.editAmount=id=>{
   if(x.loanId)adjustEmiPayment(x,n,false);
   x.amount=n;
   x.date=$('eeDate').value||x.date;
-  if(isBorrow)x.interestRate=Number($('eeRate').value)||0;
+  if(isBorrow){
+   x.interestRate=Number($('eeRate').value)||0;
+   x.cashHolder=$('eeHolder').value.trim();
+  }
   if(isExp&&!x.settlementOf){
    x.pendingAmount=Math.max(0,Number($('eePend').value)||0);
    x.vendorDue=x.pendingAmount?$('eeVendorDue').value:'';
@@ -1418,7 +1424,7 @@ $('borrowForm').onsubmit=e=>{
  if(selected&&!p){showToast('कस्टमर दोबारा चुनें।');return;}
  if(!p){p={id:newId(),name,phone,dueDate:$('bDueDate').value,note:$('bNote').value};db.people.push(p)}
  else{if($('bDueDate').value)p.dueDate=$('bDueDate').value}
- addEntry({type:'borrow',personId:p.id,amount,interestRate,date:$('bDate').value,note:$('bNote').value});
+ addEntry({type:'borrow',personId:p.id,amount,interestRate,cashHolder:$('bHolder').value.trim(),date:$('bDate').value,note:$('bNote').value});
  e.target.reset();selectBorrowLender();$('bDate').value=today();updateBorrowPreview();render();
  showToast(interestRate>0?`उधार (${interestRate}% मासिक ब्याज) सेव हो गया।`:'उधार का रिकॉर्ड सेव हो गया।');
 };
@@ -1482,12 +1488,12 @@ $('restoreFile').onchange=async e=>{
  e.target.value='';
 };
 function exportEntries(entries,includeLoans){
- let rows=[['तारीख','प्रकार','नाम','मोबाइल','रकम','ब्याज दर (% माह)','ऑटो ब्याज (₹)','कैटेगरी','किसको दिया','बाकी रकम','तरीका','नोट'],...entries.map(x=>{
+ let rows=[['तारीख','प्रकार','नाम','मोबाइल','रकम','ब्याज दर (% माह)','ऑटो ब्याज (₹)','कैटेगरी','किसको दिया','बाकी रकम','तरीका','नोट','उधार के पैसे किसके पास हैं'],...entries.map(x=>{
   let p=db.people.find(p=>p.id===x.personId)||{};
   let ii=calcEntryInterest(x);
-  return[x.date,x.loanId?'बैंक EMI':typeName(x.type,x.repayType),p.name||'',p.phone||'',x.amount,ii.rate||'',ii.total||'',x.category||'',x.payee||'',x.pendingAmount||'',x.method||'',x.note||''];
+  return[x.date,x.loanId?'बैंक EMI':typeName(x.type,x.repayType),p.name||'',p.phone||'',x.amount,ii.rate||'',ii.total||'',x.category||'',x.payee||'',x.pendingAmount||'',x.method||'',x.note||'',x.type==='borrow'?x.cashHolder||'दर्ज नहीं':''];
  })];
- if(includeLoans)db.loans.forEach(l=>rows.push(['लोन: '+l.start,'लोन',l.bank,'',l.principal,'','','EMI '+l.emi,'अगली EMI '+nextEmiDate(l),'','','अवधि '+l.tenure+' महीने']));
+ if(includeLoans)db.loans.forEach(l=>rows.push(['लोन: '+l.start,'लोन',l.bank,'',l.principal,'','','EMI '+l.emi,'अगली EMI '+nextEmiDate(l),'','','अवधि '+l.tenure+' महीने','']));
  let csv=rows.map(r=>r.map(v=>{
   let cell=String(v??'');
   if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(cell))cell="'"+cell;
