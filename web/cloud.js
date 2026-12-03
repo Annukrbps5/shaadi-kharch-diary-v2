@@ -213,6 +213,7 @@ function validDiary(data) {
   }
 
   function end() {
+    if($('billDialog')?.open)$('billDialog').close();
     clearAdmin();
     session = undefined;
     KEY = LEGACY_KEY;
@@ -329,8 +330,8 @@ function validDiary(data) {
   }
   const mobileAliasDomain='mobile.shaadi-kharch-diary-three.vercel.app';
 
-  async function request(path, { method = 'GET', payload, prefer } = {}) {
-    if(path.startsWith('/rest/') && session?.refresh_token && Number(session.expires_at)*1000 < Date.now()+30000){
+  async function request(path, { method = 'GET', payload, prefer, imageFile, asBlob = false } = {}) {
+    if((path.startsWith('/rest/') || path.startsWith('/storage/')) && session?.refresh_token && Number(session.expires_at)*1000 < Date.now()+30000){
       const refreshed=await request('/auth/v1/token?grant_type=refresh_token',{
         method:'POST',payload:{refresh_token:session.refresh_token}
       });
@@ -340,8 +341,9 @@ function validDiary(data) {
     const headers = { apikey: cfg.publishableKey };
     if (session) headers.Authorization = 'Bearer ' + session.access_token;
     if (payload) headers['Content-Type'] = 'application/json';
+    if (imageFile) headers['Content-Type'] = imageFile.type;
     if (prefer) headers.Prefer = prefer;
-    const response = await fetch(base + path, { method, headers, cache:'no-store', body: payload ? JSON.stringify(payload) : undefined });
+    const response = await fetch(base + path, { method, headers, cache:'no-store', body: imageFile || (payload ? JSON.stringify(payload) : undefined) });
     if (!response.ok) {
       if (response.status === 401 && session) {
         end();
@@ -362,8 +364,44 @@ function validDiary(data) {
       };
       throw new Error(messages[code] || (path.startsWith('/auth/') ? 'अनुरोध पूरा नहीं हुआ। अपनी जानकारी जाँचकर फिर कोशिश करें।' : 'क्लाउड अनुरोध पूरा नहीं हुआ। दोबारा कोशिश करें।'));
     }
-    return response.status === 204 ? null : response.json();
+    return asBlob ? response.blob() : response.status === 204 ? null : response.json();
   }
+
+  function billPath(owner,name){
+    if(!owner || owner!==session?.user?.id || !/^[a-z0-9-]+\.(jpg|png|webp)$/i.test(name))
+      throw new Error('बिल खोलने के लिए उसी खाते में लॉग इन करें।');
+    return '/storage/v1/object/vivah-expense-bills/'+encodeURIComponent(owner)+'/'+name;
+  }
+
+  const billTypes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  window.uploadExpenseBill=async file=>{
+    if(!billTypes[file.type] || file.size===0 || file.size>10485760)
+      throw new Error('JPG, PNG या WebP फोटो चुनें (अधिकतम 10 MB)।');
+    const owner=session?.user?.id;
+    const name=newId()+'.'+billTypes[file.type];
+    await request(billPath(owner,name),{method:'POST',imageFile:file});
+    if(session?.user?.id!==owner)throw new Error('खाता बदल गया है। फिर से कोशिश करें।');
+    return name;
+  };
+
+  window.viewExpenseBill=async id=>{
+    const name=db.entries.find(row=>row.id===id)?.billImage;
+    const owner=session?.user?.id;
+    try{
+      const image=await request(billPath(owner,name),{asBlob:true});
+      if(session?.user?.id!==owner)return;
+      const dialog=$('billDialog');
+      const photo=$('billPhoto');
+      if(photo.src)URL.revokeObjectURL(photo.src);
+      photo.src=URL.createObjectURL(image);
+      if(!dialog.open)dialog.showModal();
+    }catch(error){showToast(error.message);}
+  };
+  $('billDialog')?.addEventListener('close',()=>{
+    const photo=$('billPhoto');
+    URL.revokeObjectURL(photo.src);
+    photo.removeAttribute('src');
+  });
 
   async function run(action) {
     if (busy) return;
