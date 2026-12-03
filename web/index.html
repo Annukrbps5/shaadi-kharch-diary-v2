@@ -390,6 +390,10 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <button type="button" class="account-link install-link" data-open-apk hidden>Android ऐप डाउनलोड करें <span aria-hidden="true">↓</span></button>
  </div>
 </section>
+<dialog id="billDialog" aria-label="खर्च का बिल" style="width:min(94vw,760px);max-height:90vh;border:0;border-radius:12px">
+ <form method="dialog"><button class="btn secondary">बिल बंद करें</button></form>
+ <img id="billPhoto" alt="खर्च का बिल" style="display:block;width:100%;height:auto;margin-top:10px">
+</dialog>
 <dialog id="apkDialog" class="apk-dialog panel" aria-labelledby="apkTitle">
  <h2 id="apkTitle">Android ऐप डाउनलोड करें</h2>
  <p>Vivah Khata अपने Android फोन पर इस्तेमाल करें।</p>
@@ -568,7 +572,10 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <div id="vendorDueWrap" hidden><label for="vendorDue">बाकी बिल की तारीख (वैकल्पिक)</label><input id="vendorDue" type="date" disabled></div>
   <label for="ePerson">किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
   <label for="eNote">विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
-  <button class="btn">खर्च सेव करें</button>
+  <label for="expenseBill">बिल की फोटो (वैकल्पिक)</label>
+  <input type="file" id="expenseBill" accept="image/jpeg,image/png,image/webp" aria-describedby="billHint">
+  <small id="billHint">JPG, PNG या WebP · अधिकतम 10 MB</small>
+  <button class="btn" id="expenseSave">खर्च सेव करें</button>
  </form></section>
  <section class="panel" id="expenseContributionPanel">
   <h2><span class="h2-left">👥 किसने कितना खर्च किया?</span><span class="pill" id="expenseContributionTotal">₹0</span></h2>
@@ -849,7 +856,7 @@ function itemHtml(x){
  let interestDesc=ii.rate>0?`मासिक ब्याज: ${fmt(ii.monthly)} (${ii.months} माह ${ii.days} दिन)`:'';
  let sub=[x.date,typeName(x.type,x.repayType),interestDesc,x.walletPayer?'भुगतान: '+x.walletPayer:'',x.type==='borrow'?`पैसे किसके पास हैं: ${x.cashHolder || 'दर्ज नहीं'}`:'',p?.phone,x.category,x.note,x.payee,x.method].filter(Boolean).join(' · ');
  let settleBtn=x.type==='expense'&&pendingAmt>0?`<button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button>`:'';
- return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
+ return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${x.billImage?`<button onclick="viewExpenseBill('${x.id}')">बिल देखें</button>`:''}${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
 }
 
 function renderExpenseContributions(){
@@ -1523,7 +1530,7 @@ $('borrowForm').onsubmit=e=>{
  showToast(interestRate>0?`उधार (${interestRate}% मासिक ब्याज) सेव हो गया।`:'उधार का रिकॉर्ड सेव हो गया।');
 };
 
-$('expenseForm').onsubmit=e=>{
+$('expenseForm').onsubmit=async e=>{
  e.preventDefault();
  let amount=Number($('eAmount').value);
  if(amount<=0)return;
@@ -1536,7 +1543,20 @@ $('expenseForm').onsubmit=e=>{
  const pendingAmount=$('ePayStatus').value==='advance'?Math.max(0,Number($('ePending').value)||0):0;
  const walletPayer=$('expensePayer').value;
   if(!canPay(walletPayer,amount))return;
-  addEntry({walletPayer,type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()});
+  const entry={walletPayer,type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()};
+ const file=$('expenseBill').files[0], form=e.target, save=$('expenseSave');
+ if(save.disabled)return;
+ if(file){
+  form.inert=true;
+  save.disabled=true;
+  save.textContent='बिल अपलोड हो रहा है…';
+  try{
+   entry.billImage=await window.uploadExpenseBill(file);
+   if(!canPay(walletPayer,amount))return;
+  }catch(error){showToast(error.message);return;}
+  finally{form.inert=false;save.disabled=false;save.textContent='खर्च सेव करें';}
+ }
+ addEntry(entry);
  e.target.reset();$('eDate').value=today();
  syncCategorySelection();toggleVendorFields();
  showToast(pendingAmount>0?`खर्च सेव हो गया (${fmt(pendingAmount)} बाकी)।`:'खर्च सेव हो गया।');
