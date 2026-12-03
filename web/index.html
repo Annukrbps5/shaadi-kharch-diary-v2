@@ -981,14 +981,29 @@ function emiStatus(loan){let d=daysUntil(nextEmiDate(loan));return d<0?`${Math.a
 function loanOutstanding(loan){return Math.max(0,Number(loan.principal)-Number(loan.paidPrincipal||0))}
 function renderLoans(){
  const active=db.loans.filter(x=>!x.closed);
- $('emiOverview').innerHTML=active.length?active.map(l=>`<div class="rowitem"><div><b>${esc(l.bank)} · ${esc(l.purpose)}</b><div class="desc">अगली EMI: ${esc(nextEmiDate(l))} · ${esc(emiStatus(l))}</div></div><div class="money">${fmt(l.emi)}</div></div>`).join(''):'<div class="empty-box">अभी कोई EMI वाला लोन नहीं जोड़ा है।<div><button type="button" onclick="go(\'loan\')">+ लोन जोड़ें</button></div></div>';
+ const emiRows=active.map(l=>`<div class="rowitem"><div><b>${esc(l.bank)} · ${esc(l.purpose)}</b><div class="desc">अगली EMI: ${esc(nextEmiDate(l))} · ${esc(emiStatus(l))}</div></div><div class="money">${fmt(l.emi)}</div></div>`);
+ $('emiOverview').innerHTML=homePreview(emiRows,'EMI / लोन की स्थिति','<div class="empty-box">अभी कोई EMI वाला लोन नहीं जोड़ा है।<div><button type="button" onclick="go(\\'loan\\')">+ लोन जोड़ें</button></div></div>');
  $('loanList').innerHTML=db.loans.length?db.loans.map(l=>{let d=daysUntil(nextEmiDate(l));let status=l.closed?'पूरा हुआ':emiStatus(l);return `<div class="loanbox"><div class="loanhead"><div><b>${esc(l.bank)}</b><div class="desc">${esc(l.purpose)} ${l.account?' · ****'+esc(l.account):''}</div></div><b class="${l.closed?'green':d<=3?'red':'amber'}">${esc(status)}</b></div><div class="two" style="margin-top:10px"><div><div class="desc">मासिक EMI</div><b>${fmt(l.emi)}</b></div><div><div class="desc">लोन रकम</div><b>${fmt(l.principal)}</b></div><div><div class="desc">अब तक EMI दी</div><b>${l.paidCount||0} ${l.tenure?' / '+l.tenure:''}</b></div><div><div class="desc">अगली तारीख</div><b>${l.closed?'—':esc(nextEmiDate(l))}</b></div></div><div class="desc">अगली EMI की स्थिति: ${esc(status)} · अनुमानित बाकी मूल रकम: ${fmt(loanOutstanding(l))}</div><div class="actions">${!l.closed?`<button onclick="payEmi('${l.id}')">EMI जमा की</button><button onclick="editLoan('${l.id}')">बदलें</button><button onclick="closeLoan('${l.id}')">लोन पूरा</button>`:''}<button onclick="deleteLoan('${l.id}')">हटाएँ</button></div></div>`}).join(''):'<div class="empty">यहाँ आपका बैंक / फाइनेंस लोन दिखेगा।</div>';
  const ns=window.DiaryAndroid?(window.DiaryAndroid.notificationsEnabled()?'granted':'default'):
   typeof Notification!=='undefined'?Notification.permission:'unsupported';
  $('notifyStatus').textContent=ns==='granted'?'नोटिफिकेशन अनुमति चालू है।':ns==='denied'?'नोटिफिकेशन ब्लॉक है; ब्राउज़र सेटिंग में अनुमति दें।':'नोटिफिकेशन अनुमति अभी नहीं दी गई है।';
 }
 
+let homeAllCache=Object.create(null),homeAllSeq=0;
+function homePreview(items,title,emptyHtml){
+ const rows=items.filter(Boolean),key='home-all-'+(++homeAllSeq);
+ if(!rows.length)return emptyHtml||'<div class="empty">अभी कोई रिकॉर्ड नहीं।</div>';
+ homeAllCache[key]={title,html:rows.join('')};
+ return rows.slice(0,2).join('')+`<button type="button" class="btn secondary" style="width:100%;margin-top:8px" onclick="openHomeAll('${key}')">सभी देखें (${rows.length})</button>`;
+}
+window.openHomeAll=key=>{
+ const x=homeAllCache[key];if(!x)return;
+ $('appModalCard').innerHTML=`<div class="modal-top"><div><h3 id="amTitle">${esc(x.title)}</h3><div class="desc">पूरी सूची</div></div><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div><div class="home-all-content">${x.html}</div>`;
+ $('appModal').classList.add('open');
+ $('appModalCard').querySelectorAll('button[data-kind]').forEach(b=>b.addEventListener('click',()=>({emi:payEmi,vendor:settleVendor,lender:openCustomerModal}[b.dataset.kind]||(()=>{}))(b.dataset.id)));
+};
 function render(){
+ homeAllCache=Object.create(null);homeAllSeq=0;
  renderWallet();
  let s=sums();$('sBorrow').textContent=fmt(s.borrow);$('sExpense').textContent=fmt(s.expense);$('sPaid').textContent=fmt(s.paid);$('sDue').textContent=fmt(Math.max(0,s.due));
  const outstandingInterest=db.people.reduce((total,p)=>total+personStats(p.id).interestDue,0);
@@ -999,7 +1014,8 @@ function render(){
  if(pendingVendors.length){
   const totalPend=pendingVendors.reduce((a,x)=>a+Number(x.pendingAmount||0),0);
   $('pendingVendorTotal').textContent=fmt(totalPend)+' बाकी';
-  $('pendingVendorList').innerHTML=pendingVendors.map(x=>`<div class="rowitem"><div><b>${esc(x.payee||x.category)}</b><div class="desc">${esc(x.category)} · दिया: ${fmt(x.amount)}</div><div class="actions"><button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button></div></div><div class="money red">${fmt(x.pendingAmount)}</div></div>`).join('');
+  const vendorRows=pendingVendors.slice().sort((a,b)=>Number(b.pendingAmount)-Number(a.pendingAmount)).map(x=>`<div class="rowitem"><div><b>${esc(x.payee||x.category)}</b><div class="desc">${esc(x.category)} · दिया: ${fmt(x.amount)}</div><div class="actions"><button onclick="settleVendor('${x.id}')">✅ बाकी चुकाएँ</button></div></div><div class="money red">${fmt(x.pendingAmount)}</div></div>`);
+  $('pendingVendorList').innerHTML=homePreview(vendorRows,'दुकानदार / कारीगर का बाकी','<div class="empty">अभी कोई बाकी बिल नहीं है।</div>');
   $('pendingVendorPanel').style.display='block';
  }else{
   $('pendingVendorPanel').style.display='none';
@@ -1007,19 +1023,20 @@ function render(){
 
  let cats=Object.create(null);db.entries.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount));
  const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
- $('categorySummary').innerHTML=catEntries.length?catEntries.map(([k,v],idx)=>{
-  const pct=s.expense>0?Math.round((v/s.expense)*100):0;
-  const col=BAR_COLORS[idx%BAR_COLORS.length];
+ const categoryRows=catEntries.map(([k,v],idx)=>{
+  const pct=s.expense>0?Math.round((v/s.expense)*100):0,col=BAR_COLORS[idx%BAR_COLORS.length];
   return `<div class="cat-row"><div class="cat-row-top"><b>${esc(k)}</b><span class="money">${fmt(v)} <small class="muted" style="font-weight:600">(${pct}%)</small></span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
- }).join(''):'<div class="empty-box">अभी कोई शादी खर्च दर्ज नहीं है।<div><button type="button" onclick="go(\'expense\')">+ पहला खर्च जोड़ें</button></div></div>';
+ });
+ $('categorySummary').innerHTML=homePreview(categoryRows,'शादी खर्च का ब्योरा','<div class="empty-box">अभी कोई शादी खर्च दर्ज नहीं है।<div><button type="button" onclick="go(\\'expense\\')">+ पहला खर्च जोड़ें</button></div></div>');
 
- $('personSummary').innerHTML=db.people.length?db.people.map(p=>{
-  const ps=personStats(p.id);
-  const intBadge=ps.interestDue>0?`<span class="pill interest-pill">ब्याज बाकी ${fmt(ps.interestDue)}</span>`:(ps.hasInterest&&ps.interest>0?`<span class="pill paid-pill">ब्याज जमा</span>`:'');
+ const peopleRows=db.people.slice().sort((a,b)=>personStats(b.id).due-personStats(a.id).due).map(p=>{
+  const ps=personStats(p.id),intBadge=ps.interestDue>0?`<span class="pill interest-pill">ब्याज बाकी ${fmt(ps.interestDue)}</span>`:(ps.hasInterest&&ps.interest>0?`<span class="pill paid-pill">ब्याज जमा</span>`:'');
   return `<div class="rowitem clickable-row" role="button" tabindex="0" onclick="openCustomerModal('${p.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openCustomerModal('${p.id}')}"><div class="cust-row"><div class="avatar">${esc(initials(p.name))}</div><div style="min-width:0"><b>${esc(p.name)} ${intBadge} <span class="muted">›</span></b><div class="desc">${esc(p.phone||'मोबाइल नंबर नहीं दिया')}${ps.interest>0?' · कुल ब्याज: '+fmt(ps.interest):''}</div></div></div><div class="money ${ps.due>0?'red':'green'}">${fmt(Math.max(0,ps.due))} बाकी</div></div>`;
- }).join(''):'<div class="empty-box">अभी किसी से उधार नहीं जोड़ा है।<div><button type="button" onclick="go(\'borrow\')">+ उधार जोड़ें</button></div></div>';
+ });
+ $('personSummary').innerHTML=homePreview(peopleRows,'किसका कितना उधार बाकी?','<div class="empty-box">अभी किसी से उधार नहीं जोड़ा है।<div><button type="button" onclick="go(\\'borrow\\')">+ उधार जोड़ें</button></div></div>');
 
- $('recent').innerHTML=db.entries.length?db.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,5).map(itemHtml).join(''):'<div class="empty-box">पहली एंट्री जोड़ने पर यहाँ दिखेगी।</div>';
+ const recentRows=db.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(itemHtml);
+ $('recent').innerHTML=homePreview(recentRows,'हाल की एंट्री','<div class="empty-box">पहली एंट्री जोड़ने पर यहाँ दिखेगी।</div>');
 
  $('lenders').innerHTML=db.people.length?db.people.map(p=>{
   const ps=personStats(p.id);
@@ -1065,15 +1082,12 @@ function renderAgenda(){
   if(bill.type==='expense' && include(bill.vendorDue,Number(bill.pendingAmount)))rows.push({date:bill.vendorDue,name:bill.payee||bill.category,amount:bill.pendingAmount,kind:'बाकी बिल',id:bill.id});
  }
  rows.sort((a,b)=>a.date.localeCompare(b.date)||String(a.name).localeCompare(String(b.name),'hi'));
- $('paymentAgenda').innerHTML=rows.length?rows.map(row=>{
-  const days=daysUntil(row.date);
-  const date=new Date(row.date+'T12:00:00');
+ const agendaRows=rows.map(row=>{
+  const days=daysUntil(row.date),date=new Date(row.date+'T12:00:00');
   const relative=days<0?Math.abs(days)+' दिन देर':days===0?'आज देय':days===1?'कल देय':days+' दिन में';
-  return `<button type="button" class="agenda-row" data-kind="${row.kind==='EMI'?'emi':row.kind==='बाकी बिल'?'vendor':'lender'}" data-id="${esc(row.id)}">
-   <span class="agenda-date"><b>${date.getDate()}</b><small>${date.toLocaleDateString('hi-IN',{month:'short'})}</small></span>
-   <span class="agenda-name"><strong>${esc(row.name)}</strong><small>${row.kind} · ${esc(date.toLocaleDateString('hi-IN',{year:'numeric'}))}</small></span>
-   <span class="agenda-amount"><b>${fmt(row.amount)}</b><small class="${days<=0?'red':''}">${relative}</small></span><span aria-hidden="true">›</span></button>`;
- }).join(''):'<p class="agenda-empty">इस अवधि में कोई तय भुगतान नहीं है। तारीख वाले बिल, उधार वापसी और EMI यहाँ दिखेंगे।</p>';
+  return `<button type="button" class="agenda-row" data-kind="${row.kind==='EMI'?'emi':row.kind==='बाकी बिल'?'vendor':'lender'}" data-id="${esc(row.id)}"><span class="agenda-date"><b>${date.getDate()}</b><small>${date.toLocaleDateString('hi-IN',{month:'short'})}</small></span><span class="agenda-name"><strong>${esc(row.name)}</strong><small>${row.kind} · ${esc(date.toLocaleDateString('hi-IN',{year:'numeric'}))}</small></span><span class="agenda-amount"><b>${fmt(row.amount)}</b><small class="${days<=0?'red':''}">${relative}</small></span><span aria-hidden="true">›</span></button>`;
+ });
+ $('paymentAgenda').innerHTML=homePreview(agendaRows,'भुगतान कैलेंडर','<p class="agenda-empty">इस अवधि में कोई तय भुगतान नहीं है।</p>');
 }
 $('agendaRange').onchange=renderAgenda;
 $('paymentAgenda').onclick=event=>{
