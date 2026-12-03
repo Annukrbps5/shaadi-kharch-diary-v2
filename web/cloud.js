@@ -355,7 +355,10 @@ function validDiary(data) {
         email_exists:'इस ईमेल से अकाउंट पहले से है। लॉग इन करें।',
         user_already_exists:'इस जानकारी से अकाउंट पहले से है। लॉग इन करें।',
         weak_password:'नया, मजबूत पासवर्ड चुनें।',
-        over_request_rate_limit:'बहुत ज़्यादा कोशिशें हुई हैं। थोड़ी देर बाद दोबारा कोशिश करें।'
+        over_request_rate_limit:'बहुत ज़्यादा कोशिशें हुई हैं। थोड़ी देर बाद दोबारा कोशिश करें।',
+        temporarily_unavailable:'लॉग इन सेवा अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।',
+        origin_not_allowed:'इस ऐप से लॉग इन की अनुमति नहीं है।',
+        method_not_allowed:'लॉग इन अनुरोध सही नहीं है।'
       };
       throw new Error(messages[code] || (path.startsWith('/auth/') ? 'अनुरोध पूरा नहीं हुआ। अपनी जानकारी जाँचकर फिर कोशिश करें।' : 'क्लाउड अनुरोध पूरा नहीं हुआ। दोबारा कोशिश करें।'));
     }
@@ -398,11 +401,16 @@ function validDiary(data) {
         start(account);
       }else{
         try {
+          if(email){
           start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
-        } catch (error) {
-          // Backward compatibility for older mobile accounts created with the internal alias.
-          if(email || error.message!=='मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।') throw error;
-          start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
+        }else{
+          try {
+            start(await request('/functions/v1/vivah-mobile-login',{method:'POST',payload:{phone:phoneNumber,password:password.value}}));
+          } catch (error) {
+            // Backward compatibility for mobile accounts created before phone linking.
+            if(error.message!=='मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।') throw error;
+            start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
+          }
         }
       }
       form.reset();
