@@ -382,8 +382,9 @@ function validDiary(data) {
     run(async () => {
       const address=$('accountEmail').value.trim().toLowerCase();
       if(email&&address.endsWith('@'+mobileAliasDomain)) throw new Error('इस अकाउंट के लिए मोबाइल नंबर से लॉग इन करें।');
-      const identifier=email?address:'number-'+mobile($('accountPhone').value).slice(1)+'@'+mobileAliasDomain;
-      const credentials={email:identifier,password:password.value};
+      const phoneNumber=email?'':mobile($('accountPhone').value);
+      const legacyEmail=email?address:'number-'+phoneNumber.slice(1)+'@'+mobileAliasDomain;
+      const credentials=email?{email:address,password:password.value}:{phone:phoneNumber,password:password.value};
       if(signup){
         const name=$('accountName').value.trim();
         if(!name) throw new Error('अपना पूरा नाम लिखें।');
@@ -391,11 +392,18 @@ function validDiary(data) {
           $('confirmPassword').focus();
           throw new Error('दोनों पासवर्ड एक जैसे लिखें।');
         }
-        const account=await request('/auth/v1/signup',{method:'POST',payload:{...credentials,data:{full_name:name}}});
-        if(!account.access_token) throw new Error('अकाउंट सक्रिय नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।');
+        // Keep mobile signup OTP-free through the existing internal email alias.
+        const account=await request('/auth/v1/signup',{method:'POST',payload:{email:legacyEmail,password:password.value,data:{full_name:name}}});
+        if(!account.access_token) throw new Error('अकाउंट सक्रिय नहीं हुआ। Supabase में email/phone confirmation बंद होना चाहिए।');
         start(account);
       }else{
-        start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
+        try {
+          start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
+        } catch (error) {
+          // Backward compatibility for older mobile accounts created with the internal alias.
+          if(email || error.message!=='मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।') throw error;
+          start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
+        }
       }
       form.reset();
       revealPassword(false);
