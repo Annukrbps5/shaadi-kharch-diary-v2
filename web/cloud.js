@@ -400,8 +400,7 @@ function validDiary(data) {
         if(!account.access_token) throw new Error('अकाउंट सक्रिय नहीं हुआ। Supabase में email/phone confirmation बंद होना चाहिए।');
         start(account);
       }else{
-        try {
-          if(email){
+        if(email){
           start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
         }else{
           try {
