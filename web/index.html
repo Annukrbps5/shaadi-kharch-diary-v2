@@ -514,16 +514,16 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  <form id="borrowForm">
   <label for="bLender">उधार देने वाला चुनें</label>
   <select id="bLender"><option value="">+ नया कस्टमर</option></select>
-  <label>किससे उधार लिया? (नाम) *</label><input id="bName" required placeholder="जैसे: रमेश कुमार">
-  <div class="two"><div><label>मोबाइल नंबर</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></div><div><label>कितना उधार? (₹) *</label><input id="bAmount" type="number" min="1" step=".01" required placeholder="रकम"></div></div>
-  <div class="two"><div><label>तारीख</label><input id="bDate" type="date" required></div><div><label>वापसी की तारीख (वैकल्पिक)</label><input id="bDueDate" type="date"></div></div>
+  <label for="bName">किससे उधार लिया? (नाम) *</label><input id="bName" required placeholder="जैसे: रमेश कुमार">
+  <div class="two"><div><label for="bPhone">मोबाइल नंबर</label><input id="bPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></div><div><label for="bAmount">कितना उधार? (₹) *</label><input id="bAmount" type="number" min="1" step=".01" required placeholder="रकम"></div></div>
+  <div class="two"><div><label for="bDate">तारीख</label><input id="bDate" type="date" required></div><div><label for="bDueDate">वापसी की तारीख (वैकल्पिक)</label><input id="bDueDate" type="date"></div></div>
   <label for="bHolder">उधार किसने रखा? (वैकल्पिक)</label>
   <input id="bHolder" list="cashHolders" maxlength="80" pattern=".*\S.*" placeholder="मम्मी, पापा, खुद या कोई और नाम">
   <datalist id="cashHolders"><option value="मम्मी"></option><option value="पापा"></option><option value="खुद"></option></datalist>
-  <label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label>
+  <label for="bInterest">मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label>
   <input id="bInterest" type="number" min="0" step="0.01" placeholder="जैसे: 5 (बिना ब्याज के लिए खाली छोड़ें)">
   <div id="bInterestPreview" class="interest-preview" style="display:none"></div>
-  <label>नोट / शर्त</label><textarea id="bNote" placeholder="जैसे बिना ब्याज, या 5% मासिक ब्याज पर"></textarea>
+  <label for="bNote">नोट / शर्त</label><textarea id="bNote" placeholder="जैसे बिना ब्याज, या 5% मासिक ब्याज पर"></textarea>
   <button class="btn">उधार सेव करें</button>
  </form></section>
  <section class="panel"><h2><span class="h2-left">📒 उधार देने वाले लोग</span></h2><p class="note" style="margin:-6px 0 8px">किसी भी कस्टमर पर क्लिक करके हर महीने का ब्याज, भुगतान, मॉडिफाई, कॉल या डिलीट करें।</p><div id="lenders"></div></section>
@@ -533,7 +533,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  <section class="panel"><h2><span class="h2-left">🧾 शादी का खर्च जोड़ें</span></h2>
  <div class="chip-bar" id="quickCatChips" aria-label="जल्दी कैटेगरी चुनें"></div>
  <form id="expenseForm"><label for="expensePayer">किसके पास से भुगतान किया?</label><select id="expensePayer"></select>
-  <label>किस काम में खर्च किया? *</label>
+  <label for="eCategory">किस काम में खर्च किया? *</label>
   <select id="eCategory">
    <option>🍽️ कैटरिंग / हलवाई / खाना-पीना</option>
    <option>⛺ टेंट / पंडाल / स्टेज सजावट</option>
@@ -554,20 +554,20 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
    <option value="__custom__">➕ नई / कस्टम कैटेगरी लिखें</option>
   </select>
   <div id="eCustomCatWrap" style="display:none">
-   <label>कस्टम खर्च का नाम लिखें *</label>
+   <label for="eCustomCategory">कस्टम खर्च का नाम लिखें *</label>
    <input id="eCustomCategory" placeholder="जैसे: आतिशबाजी, स्वागत गेट, सिक्योरिटी">
   </div>
   <div class="two">
-   <div><label>अभी कितना दिया? (₹) *</label><input id="eAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
-   <div><label>तारीख</label><input id="eDate" type="date" required></div>
+   <div><label for="eAmount">अभी कितना दिया? (₹) *</label><input id="eAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
+   <div><label for="eDate">तारीख</label><input id="eDate" type="date" required></div>
   </div>
   <div class="two">
-   <div><label>भुगतान स्थिति</label><select id="ePayStatus"><option value="full">पूरा भुगतान</option><option value="advance">एडवांस / बयाना (बाकी है)</option></select></div>
+   <div><label for="ePayStatus">भुगतान स्थिति</label><select id="ePayStatus"><option value="full">पूरा भुगतान</option><option value="advance">एडवांस / बयाना (बाकी है)</option></select></div>
    <div id="ePendingWrap" hidden><label for="ePending">बाकी देना है (₹)</label><input id="ePending" type="number" min=".01" step=".01" placeholder="बकाया रकम" disabled></div>
   </div>
   <div id="vendorDueWrap" hidden><label for="vendorDue">बाकी बिल की तारीख (वैकल्पिक)</label><input id="vendorDue" type="date" disabled></div>
-  <label>किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
-  <label>विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
+  <label for="ePerson">किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
+  <label for="eNote">विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
   <button class="btn">खर्च सेव करें</button>
  </form></section>
  <section class="panel" id="expenseContributionPanel">
@@ -580,13 +580,13 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <section id="loan" class="view">
  <section class="panel"><h2><span class="h2-left">🏦 नया बैंक / फाइनेंस लोन जोड़ें</span></h2>
  <form id="loanForm">
-  <label>बैंक / फाइनेंस कंपनी का नाम *</label><input id="lBank" required placeholder="जैसे SBI, HDFC, फाइनेंस कंपनी">
-  <label>लोन किस काम के लिए? *</label><input id="lPurpose" required placeholder="जैसे शादी खर्च, पर्सनल लोन">
-  <div class="two"><div><label>कुल लोन रकम (₹) *</label><input id="lPrincipal" type="number" min="1" required placeholder="लोन रकम"></div><div><label>हर महीने EMI (₹) *</label><input id="lEmi" type="number" min="1" required placeholder="मासिक EMI"></div></div>
-  <div class="two"><div><label>लोन मिलने की तारीख</label><input id="lStart" type="date" required></div><div><label>पहली EMI की तारीख</label><input id="lFirstDue" type="date" required></div></div>
-  <div class="two"><div><label>कुल EMI / अवधि (महीने)</label><input id="lTenure" type="number" min="1" placeholder="जैसे 36"></div><div><label>ब्याज दर (% सालाना, वैकल्पिक)</label><input id="lRate" type="number" min="0" step=".01" placeholder="जैसे 12"></div></div>
-  <label>लोन अकाउंट के आखिरी 4 अंक (वैकल्पिक)</label><input id="lAccount" maxlength="4" inputmode="numeric" placeholder="सिर्फ आखिरी 4 अंक">
-  <label>नोट</label><textarea id="lNote" placeholder="कोई जरूरी जानकारी"></textarea>
+  <label for="lBank">बैंक / फाइनेंस कंपनी का नाम *</label><input id="lBank" required placeholder="जैसे SBI, HDFC, फाइनेंस कंपनी">
+  <label for="lPurpose">लोन किस काम के लिए? *</label><input id="lPurpose" required placeholder="जैसे शादी खर्च, पर्सनल लोन">
+  <div class="two"><div><label for="lPrincipal">कुल लोन रकम (₹) *</label><input id="lPrincipal" type="number" min="1" required placeholder="लोन रकम"></div><div><label for="lEmi">हर महीने EMI (₹) *</label><input id="lEmi" type="number" min="1" required placeholder="मासिक EMI"></div></div>
+  <div class="two"><div><label for="lStart">लोन मिलने की तारीख</label><input id="lStart" type="date" required></div><div><label for="lFirstDue">पहली EMI की तारीख</label><input id="lFirstDue" type="date" required></div></div>
+  <div class="two"><div><label for="lTenure">कुल EMI / अवधि (महीने)</label><input id="lTenure" type="number" min="1" placeholder="जैसे 36"></div><div><label for="lRate">ब्याज दर (% सालाना, वैकल्पिक)</label><input id="lRate" type="number" min="0" step=".01" placeholder="जैसे 12"></div></div>
+  <label for="lAccount">लोन अकाउंट के आखिरी 4 अंक (वैकल्पिक)</label><input id="lAccount" maxlength="4" inputmode="numeric" placeholder="सिर्फ आखिरी 4 अंक">
+  <label for="lNote">नोट</label><textarea id="lNote" placeholder="कोई जरूरी जानकारी"></textarea>
   <button class="btn">लोन सेव करें</button>
  </form></section>
  <section class="panel"><h2><span class="h2-left">🔔 EMI रिमाइंडर</span></h2><p class="note">रिमाइंडर चालू करने पर वेबसाइट खुली रहने के दौरान EMI की तारीख पर सूचना मिलेगी। वेबसाइट खोलने पर भी आने वाली / लेट EMI दिखाई देगी।</p>
@@ -597,16 +597,16 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <section id="repay" class="view">
  <section class="panel"><h2><span class="h2-left">💸 उधार / ब्याज वापस किया</span></h2>
  <form id="repayForm"><label for="repayPayer">किसके पास से भुगतान किया?</label><select id="repayPayer"></select>
-  <label>किसको पैसे लौटाए? *</label><select id="rPerson" required><option value="">पहले उधार देने वाला चुनें</option></select>
+  <label for="rPerson">किसको पैसे लौटाए? *</label><select id="rPerson" required><option value="">पहले उधार देने वाला चुनें</option></select>
   <div class="two">
-   <div><label>किस मद में भुगतान? *</label><select id="rType"><option value="principal">मूलधन वापसी</option><option value="interest">ब्याज भुगतान</option></select></div>
-   <div><label>कितना लौटाया? (₹) *</label><input id="rAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
+   <div><label for="rType">किस मद में भुगतान? *</label><select id="rType"><option value="principal">मूलधन वापसी</option><option value="interest">ब्याज भुगतान</option></select></div>
+   <div><label for="rAmount">कितना लौटाया? (₹) *</label><input id="rAmount" type="number" min="1" step=".01" required placeholder="रकम"></div>
   </div>
   <div class="two">
-   <div><label>किस तारीख को?</label><input id="rDate" type="date" required></div>
-   <div><label>भुगतान का तरीका</label><select id="rMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
+   <div><label for="rDate">किस तारीख को?</label><input id="rDate" type="date" required></div>
+   <div><label for="rMethod">भुगतान का तरीका</label><select id="rMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
   </div>
-  <label>नोट / UTR नंबर (वैकल्पिक)</label><input id="rNote" placeholder="भुगतान की जानकारी">
+  <label for="rNote">नोट / UTR नंबर (वैकल्पिक)</label><input id="rNote" placeholder="भुगतान की जानकारी">
   <button class="btn">वापसी सेव करें</button>
  </form></section>
  <section class="panel"><h2><span class="h2-left">वापसी का रिकॉर्ड</span></h2><div id="repayList"></div></section>
@@ -699,18 +699,27 @@ const QUICK_CATS=[
  {label:'💄 पार्लर/मेहंदी',val:'💄 ब्यूटी पार्लर / मेहंदी आर्टिस्ट'}
 ];
 
-function renderQuickCatChips(){
- $('quickCatChips').innerHTML=QUICK_CATS.map(c=>`<button type="button" class="cat-chip" onclick="pickQuickCat('${esc(c.val)}')">${esc(c.label)}</button>`).join('');
+function syncCategorySelection(){
+ const selected=$('eCategory').value;
+ $('eCustomCatWrap').style.display=selected==='__custom__'?'block':'none';
+ for(const chip of $('quickCatChips').children){
+  const active=chip.value===selected;
+  chip.classList.toggle('active',active);
+  chip.setAttribute('aria-pressed',String(active));
+ }
 }
-window.pickQuickCat=val=>{
- $('eCategory').value=val;
- $('eCustomCatWrap').style.display='none';
- document.querySelectorAll('.cat-chip').forEach(ch=>ch.classList.toggle('active',$('eCategory').value===val&&ch.textContent.includes(val.split(' ')[0])));
+function renderQuickCatChips(){
+ $('quickCatChips').innerHTML=QUICK_CATS.map(c=>`<button type="button" class="cat-chip" value="${esc(c.val)}">${esc(c.label)}</button>`).join('');
+ syncCategorySelection();
+}
+$('quickCatChips').onclick=event=>{
+ const chip=event.target.closest('.cat-chip');
+ if(!chip)return;
+ $('eCategory').value=chip.value;
+ syncCategorySelection();
  $('eAmount').focus();
 };
-$('eCategory').addEventListener('change',()=>{
- $('eCustomCatWrap').style.display=$('eCategory').value==='__custom__'?'block':'none';
-});
+$('eCategory').addEventListener('change',syncCategorySelection);
 function toggleVendorFields(){
  const advance=$('ePayStatus').value==='advance';
  $('ePendingWrap').hidden=$('vendorDueWrap').hidden=!advance;
@@ -891,7 +900,7 @@ window.settleVendor=id=>{
   <div class="modal-top"><h3 id="amTitle">बाकी बिल चुकाएँ</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <p class="desc" style="margin:0 0 10px">${esc(x.category)}${x.payee?' · '+esc(x.payee):''} (कुल बाकी: ${fmt(x.pendingAmount)})</p>
   <form id="settleVendorForm">${walletPayerField('svPayer')}
-   <label>अभी कितना भुगतान किया? (₹) *</label>
+   <label for="svAmt">अभी कितना भुगतान किया? (₹) *</label>
    <input id="svAmt" type="number" min=".01" step=".01" value="${esc(x.pendingAmount)}" required>
    <label for="svDate">भुगतान की तारीख</label><input id="svDate" type="date" min="${esc(x.date)}" value="${today() < x.date ? x.date : today()}" required>
    <div class="two">
@@ -921,7 +930,7 @@ window.openBudgetModal=()=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">🎯 शादी का कुल बजट सेट करें</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <form id="budgetForm">
-   <label>शादी का अनुमानित कुल बजट (₹)</label>
+   <label for="bgInput">शादी का अनुमानित कुल बजट (₹)</label>
    <input id="bgInput" type="number" min="0" step="100" value="${esc(db.budget||'')}" placeholder="जैसे: 500000">
    <p class="note">बजट सेट करने से होम पेज पर पता चलेगा कि कितना प्रतिशत बजट खर्च हो चुका है।</p>
    <div class="two">
@@ -1129,8 +1138,7 @@ function resetDiaryForms(){
  $('walletForm').reset();$('walletHistoryPerson').value='';$('walletForm').closest('details').open=false;walletMode();
  for(const id of ['borrowForm','expenseForm','repayForm','loanForm'])$(id).reset();
  for(const id of ['bDate','eDate','rDate','lStart','lFirstDue'])$(id).value=today();
- $('eCustomCatWrap').style.display='none';toggleVendorFields();
- document.querySelectorAll('.cat-chip.active').forEach(chip=>chip.classList.remove('active'));
+ syncCategorySelection();toggleVendorFields();
  $('agendaRange').value='30';
  selectBorrowLender();updateBorrowPreview();clearFilters();
 }
@@ -1171,13 +1179,13 @@ window.openCustomerPayModal=(pid,repayType,suggestedAmt,notePreset)=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">${isInt?'💰 ब्याज जमा करें':'💸 मूलधन लौटाएँ'} (${esc(p.name)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <form id="custPayForm">${walletPayerField('cpPayer')}
-   <label>${isInt?'ब्याज की रकम (₹) *':'मूलधन वापसी रकम (₹) *'}</label>
+   <label for="cpAmt">${isInt?'ब्याज की रकम (₹) *':'मूलधन वापसी रकम (₹) *'}</label>
    <input id="cpAmt" type="number" min="1" step=".01" value="${esc(defAmt>0?defAmt:'')}" required placeholder="रकम लिखें">
    <div class="two">
-    <div><label>तारीख</label><input id="cpDate" type="date" value="${today()}" required></div>
-    <div><label>माध्यम</label><select id="cpMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
+    <div><label for="cpDate">तारीख</label><input id="cpDate" type="date" value="${today()}" required></div>
+    <div><label for="cpMethod">माध्यम</label><select id="cpMethod"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>अन्य</option></select></div>
    </div>
-   <label>नोट (वैकल्पिक)</label>
+   <label for="cpNote">नोट (वैकल्पिक)</label>
    <input id="cpNote" value="${esc(notePreset||(isInt?'मासिक ब्याज भुगतान':'मूलधन वापसी'))}" placeholder="नोट">
    <div class="two">
     <button type="submit" class="btn">${isInt?'ब्याज सेव करें':'वापसी सेव करें'}</button>
@@ -1431,11 +1439,11 @@ window.editAmount=id=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">एंट्री बदलें</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <form id="editEntryForm">${isBorrow?'':walletPayerField('eePayer')}
-   <label>रकम (₹) *</label><input id="eeAmt" type="number" min=".01" step=".01" value="${esc(x.amount)}" required>
-   <label>तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
-   ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label>मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
+   <label for="eeAmt">रकम (₹) *</label><input id="eeAmt" type="number" min=".01" step=".01" value="${esc(x.amount)}" required>
+   <label for="eeDate">तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
+   ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label for="eeRate">मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
    ${isExp&&!x.settlementOf?`<label for="eePend">बाकी देना है (₹, वैकल्पिक)</label><input id="eePend" type="number" min="0" step="0.01" value="${esc(x.pendingAmount||'')}" placeholder="0 या खाली"><label for="eeVendorDue">बाकी बिल की तारीख</label><input id="eeVendorDue" type="date" value="${esc(x.vendorDue||'')}">`:''}
-   <label>नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
+   <label for="eeNote">नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
    <div class="two">
     <button type="submit" class="btn">सेव करें</button>
     <button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button>
@@ -1530,8 +1538,7 @@ $('expenseForm').onsubmit=e=>{
   if(!canPay(walletPayer,amount))return;
   addEntry({walletPayer,type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()});
  e.target.reset();$('eDate').value=today();
- $('eCustomCatWrap').style.display='none';toggleVendorFields();
- document.querySelectorAll('.cat-chip').forEach(ch=>ch.classList.remove('active'));
+ syncCategorySelection();toggleVendorFields();
  showToast(pendingAmount>0?`खर्च सेव हो गया (${fmt(pendingAmount)} बाकी)।`:'खर्च सेव हो गया।');
 };
 
@@ -1623,8 +1630,8 @@ window.payEmi=id=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">EMI जमा करें (${esc(l.bank)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <form id="payEmiForm">${walletPayerField('pePayer')}
-   <label>इस महीने कितनी EMI जमा की? (₹) *</label><input id="peAmt" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
-   <label>EMI जमा करने की तारीख *</label><input id="peDate" type="date" value="${today()}" required>
+   <label for="peAmt">इस महीने कितनी EMI जमा की? (₹) *</label><input id="peAmt" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
+   <label for="peDate">EMI जमा करने की तारीख *</label><input id="peDate" type="date" value="${today()}" required>
    <div class="two"><button type="submit" class="btn">EMI सेव करें</button><button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button></div>
   </form>
  `;
@@ -1653,8 +1660,8 @@ window.editLoan=id=>{
  $('appModalCard').innerHTML=`
   <div class="modal-top"><h3 id="amTitle">लोन बदलें (${esc(l.bank)})</h3><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
   <form id="editLoanForm">
-   <label>मासिक EMI रकम (₹) *</label><input id="elEmi" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
-   <label>अगली EMI की तारीख *</label><input id="elDue" type="date" value="${esc(l.nextDue||l.firstDue)}" required>
+   <label for="elEmi">मासिक EMI रकम (₹) *</label><input id="elEmi" type="number" min="1" step=".01" value="${esc(l.emi)}" required>
+   <label for="elDue">अगली EMI की तारीख *</label><input id="elDue" type="date" value="${esc(l.nextDue||l.firstDue)}" required>
    <div class="two"><button type="submit" class="btn">सेव करें</button><button type="button" class="btn secondary" onclick="closeAppModal()">रद्द करें</button></div>
   </form>
  `;
