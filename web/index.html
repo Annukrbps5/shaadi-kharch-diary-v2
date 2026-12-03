@@ -404,7 +404,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   </div>
   <div class="brandcopy"><h1>Vivah Khata</h1><p id="diaryGreeting">आपकी शादी का हिसाब</p></div>
   <div class="header-actions">
-   <button type="button" class="private-tag" onclick="go('records')" title="पूरा हिसाब व बैकअप">हिसाब / बैकअप</button>
+   <button type="button" class="private-tag" onclick="go('records')" title="Manage Settings">Manage Settings</button>
   </div>
  </div>
  <div class="sync-header"><button type="button" id="adminOpen" class="private-tag" hidden>एडमिन पैनल</button>
@@ -414,12 +414,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </header>
 <main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><label for="adminFilter">डायरी की स्थिति</label><select id="adminFilter"><option value="list">सभी खाते</option><option value="pending">जाँच बाकी</option><option value="reviewed">जाँची हुई</option><option value="empty">अभी सिंक नहीं हुई</option></select><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
 <section id="overview" class="view active">
-<section class="panel"><h2>पैसा अभी किसके पास है?</h2><p>कुल मौजूद रकम <b id="walletTotal"></b></p><p id="walletSummary" class="desc"></p>
-<details><summary class="budget-btn">रकम भरें / पूरा हिसाब देखें</summary>
-<form id="walletForm"><label for="walletMode">क्या दर्ज करें?</label><select id="walletMode"><option value="set">रकम बदलें</option><option value="transfer">व्यक्ति से व्यक्ति ट्रांसफर</option></select>
-<label for="walletPerson">व्यक्ति</label><select id="walletPerson" required></select><div id="walletCustom" hidden><label for="walletNew">नया नाम</label><input id="walletNew" maxlength="80"></div>
-<div id="walletDestination" hidden><label for="walletTo">किसे दें?</label><select id="walletTo"></select></div><label for="walletAmount">रकम (₹)</label><input id="walletAmount" type="number" min="0" step=".01" required><button id="walletSubmit" class="btn">रकम बदलें</button></form>
-<h3>बदलावों का इतिहास</h3><label for="walletHistoryPerson">किसका हिसाब देखें?</label><select id="walletHistoryPerson"></select><div id="walletHistory"></div></details></section>
+
  <!-- 1. Executive KPI Strip -->
  <div class="stats">
   <div class="stat s-borrow">
@@ -503,6 +498,14 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  <section class="panel">
   <h2><span class="h2-left"><span class="h2-ico">🕒</span>हाल की एंट्री</span></h2>
   <div id="recent"></div>
+ </section>
+ <section class="panel" id="homeWalletPreview">
+  <h2><span class="h2-left"><span class="h2-ico">💰</span>पैसा अभी किसके पास है?</span><span class="muted small">Manage Settings ›</span></h2>
+  <div class="mini-grid" style="margin-bottom:0">
+   <div class="mini-stat"><small>कुल मौजूद रकम</small><b id="homeWalletTotal">₹0</b></div>
+   <div class="mini-stat"><small>व्यक्ति अनुसार</small><b id="homeWalletSummary" style="font-size:12px;line-height:1.5">Mummy · Papa · Self</b></div>
+  </div>
+  <button type="button" class="btn secondary" onclick="go('records');document.getElementById('walletSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'})">Manage Settings में खोलें</button>
  </section>
 </section>
 
@@ -606,6 +609,14 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </section>
 
 <section id="records" class="view">
+ <section class="panel"><h2>⚙️ Manage Settings</h2><p class="note" style="margin:0">पैसे का अलग हिसाब, पूरी डायरी, क्लाउड सिंक, बैकअप और रिपोर्ट—सभी विकल्प यहाँ मिलेंगे।</p></section>
+ <section class="panel" id="walletSettingsPanel"><h2>पैसा अभी किसके पास है?</h2><p>कुल मौजूद रकम <b id="walletTotal"></b></p><p id="walletSummary" class="desc"></p>
+<details><summary class="budget-btn">रकम भरें / पूरा हिसाब देखें</summary>
+<form id="walletForm"><label for="walletMode">क्या दर्ज करें?</label><select id="walletMode"><option value="set">रकम बदलें</option><option value="transfer">व्यक्ति से व्यक्ति ट्रांसफर</option></select>
+<label for="walletPerson">व्यक्ति</label><select id="walletPerson" required></select><div id="walletCustom" hidden><label for="walletNew">नया नाम</label><input id="walletNew" maxlength="80"></div>
+<div id="walletDestination" hidden><label for="walletTo">किसे दें?</label><select id="walletTo"></select></div><label for="walletAmount">रकम (₹)</label><input id="walletAmount" type="number" min="0" step=".01" required><button id="walletSubmit" class="btn">रकम बदलें</button></form>
+<h3>बदलावों का इतिहास</h3><label for="walletHistoryPerson">किसका हिसाब देखें?</label><select id="walletHistoryPerson"></select><div id="walletHistory"></div></details></section>
+
  <section class="panel"><h2><span class="h2-left">📚 पूरा हिसाब</span></h2>
   <label for="reportMonth">महीने का हिसाब</label><input id="reportMonth" type="month"><label for="search">हिसाब खोजें</label><input id="search" type="search" placeholder="नाम, मोबाइल, दुकानदार या नोट">
   <label for="typeFilter">एंट्री का प्रकार</label><select id="typeFilter"><option value="all">सभी रिकॉर्ड</option><option value="borrow">उधार लिया</option><option value="expense">शादी खर्च</option><option value="repay">सभी वापसी और EMI</option><option value="emi">सिर्फ़ बैंक EMI</option></select>
@@ -1660,8 +1671,12 @@ function canPay(name,amount,old){
 }
 function renderWallet(){
  const {balances,history}=cashBook();
- $('walletTotal').textContent=fmt([...balances.values()].reduce((a,b)=>a+b,0)/100);
- $('walletSummary').textContent=Array.from(balances,([n,v])=>n+' '+fmt(v/100)).join(' · ');
+ const total=fmt([...balances.values()].reduce((a,b)=>a+b,0)/100);
+ const summary=Array.from(balances,([n,v])=>n+' '+fmt(v/100)).join(' · ');
+ $('walletTotal').textContent=total;
+ $('walletSummary').textContent=summary;
+ $('homeWalletTotal').textContent=total;
+ $('homeWalletSummary').textContent=summary;
  for(const id of ['walletPerson','walletTo','walletHistoryPerson','expensePayer','repayPayer']){
   const field=$(id), before=field.value;
   const blank=id==='walletHistoryPerson'?'सभी व्यक्ति':id==='walletTo'?'किसे दें?':id==='walletPerson'?'व्यक्ति चुनें':'व्यक्ति नहीं चुना';
