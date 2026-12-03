@@ -570,6 +570,10 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <label>विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
   <button class="btn">खर्च सेव करें</button>
  </form></section>
+ <section class="panel" id="expenseContributionPanel">
+  <h2><span class="h2-left">👥 किसने कितना खर्च किया?</span><span class="pill" id="expenseContributionTotal">₹0</span></h2>
+  <div id="expenseContributionSummary"><div class="empty">खर्च दर्ज होने पर व्यक्ति अनुसार हिसाब यहाँ दिखेगा।</div></div>
+ </section>
  <section class="panel"><h2><span class="h2-left">खर्च की लिस्ट</span></h2><div id="expenseList"></div></section>
 </section>
 
@@ -839,6 +843,47 @@ function itemHtml(x){
  return `<div class="rowitem"><div style="min-width:0"><b>${esc(title)}</b>${interestBadge}${repayBadge}${pendingBadge}<div class="desc">${esc(sub)}</div><div class="actions">${settleBtn}<button onclick="editAmount('${x.id}')">बदलें</button><button onclick="delEntry('${x.id}')">हटाएँ</button></div></div><div class="money ${x.type==='borrow'?'green':x.type==='repay'?'amber':'red'}">${x.type==='borrow'?'+':'−'}${fmt(x.amount)}</div></div>`;
 }
 
+function renderExpenseContributions(){
+ const totals=new Map();
+ const rows=db.entries.filter(x=>x.type==='expense');
+ for(const entry of rows){
+  const payer=String(entry.walletPayer||'').trim()||'व्यक्ति नहीं चुना';
+  const current=totals.get(payer)||{amount:0,count:0};
+  current.amount=Math.round((current.amount+Number(entry.amount||0))*100)/100;
+  current.count++;
+  totals.set(payer,current);
+ }
+ const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ $('expenseContributionTotal').textContent=fmt(total);
+ const sorted=[...totals.entries()].sort((a,b)=>b[1].amount-a[1].amount);
+ $('expenseContributionSummary').innerHTML=sorted.length?sorted.map(([payer,data])=>{
+  const pct=total>0?Math.round((data.amount/total)*100):0;
+  return `<div class="rowitem">
+   <div style="min-width:0"><b>${esc(payer)}</b><div class="desc">${data.count} खर्च एंट्री · कुल खर्च का ${pct}%</div></div>
+   <div style="text-align:right"><b class="money">${fmt(data.amount)}</b><div class="actions" style="justify-content:flex-end"><button type="button" onclick="openExpenseContribution('${encodeURIComponent(payer)}')">विवरण देखें</button></div></div>
+  </div>`;
+ }).join(''):'<div class="empty">अभी कोई खर्च दर्ज नहीं है।</div>';
+}
+
+window.openExpenseContribution=encodedPayer=>{
+ const payer=decodeURIComponent(encodedPayer);
+ const rows=db.entries.filter(x=>x.type==='expense'&&(String(x.walletPayer||'').trim()||'व्यक्ति नहीं चुना')===payer)
+  .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ if(!rows.length){showToast('इस व्यक्ति का खर्च रिकॉर्ड नहीं मिला।');return;}
+ const total=rows.reduce((sum,row)=>sum+Number(row.amount||0),0);
+ $('appModalCard').innerHTML=`
+  <div class="modal-top"><div><h3 id="amTitle">${esc(payer)} — खर्च का विवरण</h3><div class="desc">${rows.length} एंट्री</div></div><button class="modal-close" aria-label="बंद करें" onclick="closeAppModal()">✕</button></div>
+  <div class="mini-grid">
+   <div class="mini-stat"><small>कुल भुगतान किया</small><b>${fmt(total)}</b></div>
+   <div class="mini-stat"><small>कुल खर्च एंट्री</small><b>${rows.length}</b></div>
+  </div>
+  <h4 style="margin:12px 0 6px">खर्च की पूरी लिस्ट</h4>
+  <div>${rows.map(itemHtml).join('')}</div>
+ `;
+ $('appModal').classList.add('open');
+};
+
+
 window.settleVendor=id=>{
  const x=db.entries.find(e=>e.id===id);
  if(!x||!(Number(x.pendingAmount)>0))return;
@@ -993,6 +1038,7 @@ function render(){
  const repaymentPerson=$('rPerson').value;
  $('rPerson').innerHTML='<option value="">व्यक्ति चुनें</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)} — बाकी ${fmt(Math.max(0,balance(p.id)))}</option>`).join('');
  if(db.people.some(person=>person.id===repaymentPerson)) $('rPerson').value=repaymentPerson;
+ renderExpenseContributions();
  $('expenseList').innerHTML=db.entries.filter(x=>x.type==='expense').sort((a,b)=>b.date.localeCompare(a.date)).map(itemHtml).join('')||'<div class="empty">अभी कोई खर्च नहीं।</div>';
  $('repayList').innerHTML=db.entries.filter(x=>x.type==='repay').sort((a,b)=>b.date.localeCompare(a.date)).map(itemHtml).join('')||'<div class="empty">अभी पैसे लौटाने की एंट्री नहीं।</div>';
  renderAgenda();
