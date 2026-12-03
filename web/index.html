@@ -419,6 +419,24 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 <main><section id="adminView" class="view"><section class="panel"><h2>एडमिन पैनल</h2><form id="adminSearch"><label for="adminTerm">नाम, मोबाइल या ईमेल से खाता खोजें</label><input id="adminTerm" type="search" maxlength="100"><label for="adminFilter">डायरी की स्थिति</label><select id="adminFilter"><option value="list">सभी खाते</option><option value="pending">जाँच बाकी</option><option value="reviewed">जाँची हुई</option><option value="empty">अभी सिंक नहीं हुई</option></select><button class="btn">खोजें</button></form><div id="adminOutput" aria-live="polite"></div></section></section>
 <section id="overview" class="view active">
 
+ <!-- 3. Quick Actions -->
+ <section class="panel entry-shortcuts">
+  <h2><span class="h2-left">नई एंट्री</span><button type="button" class="ledger-link" onclick="go('records')">पूरा हिसाब ›</button></h2>
+  <div class="quick">
+   <button class="q-borrow" onclick="go('borrow')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+    <span>उधार लिया</span>
+   </button>
+   <button class="q-expense" onclick="go('expense')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
+    <span>खर्च जोड़ें</span>
+   </button>
+   <button class="q-repay" onclick="go('repay')">
+    <span class="quick-ico"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2-5.1L20 7"/></svg></span>
+    <span>पैसे लौटाए</span>
+   </button>
+  </div>
+ </section>
  <!-- 1. Executive KPI Strip -->
  <div class="stats">
   <div class="stat s-borrow">
@@ -440,6 +458,14 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   </div>
  </div>
 
+ <section class="panel" id="homeWalletPreview">
+  <h2><span class="h2-left"><span class="h2-ico">💰</span>पैसा अभी किसके पास है?</span></h2>
+  <div class="mini-grid" style="margin-bottom:0">
+   <div class="mini-stat"><small>कुल मौजूद रकम</small><b id="homeWalletTotal">₹0</b></div>
+   <div class="mini-stat"><small>व्यक्ति अनुसार</small><b id="homeWalletSummary" style="font-size:12px;line-height:1.5">Mummy · Papa · Self</b></div>
+  </div>
+  <button type="button" class="btn secondary" onclick="go('records');const panel=document.getElementById('walletSettingsPanel');panel.querySelector('details').open=true;panel.scrollIntoView({block:'start'})">रकम देखें या बदलें</button>
+ </section>
  <!-- 2. Wedding Budget Command Card -->
  <section class="budget-card" id="budgetCard">
   <div class="budget-top">
@@ -449,24 +475,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <div id="budgetContent"></div>
  </section>
 
- <!-- 3. Quick Actions -->
- <section class="panel">
-  <h2><span class="h2-left"><span class="h2-ico">⚡</span>त्वरित एंट्री करें</span></h2>
-  <div class="quick">
-   <button class="q-borrow" onclick="go('borrow')">
-    <span class="quick-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
-    <span>उधार लिया</span>
-   </button>
-   <button class="q-expense" onclick="go('expense')">
-    <span class="quick-ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
-    <span>खर्च जोड़ें</span>
-   </button>
-   <button class="q-repay" onclick="go('repay')">
-    <span class="quick-ico"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2-5.1L20 7"/></svg></span>
-    <span>पैसे लौटाए</span>
-   </button>
-  </div>
- </section>
+
 
  <section class="panel agenda-panel" aria-labelledby="agendaTitle">
   <div class="agenda-head"><h2 id="agendaTitle">भुगतान कैलेंडर</h2><label for="agendaRange" class="sr-only">भुगतान की अवधि</label><select id="agendaRange"><option value="7">अगले 7 दिन</option><option value="30" selected>अगले 30 दिन</option><option value="all">सभी तारीखें</option></select></div>
@@ -488,7 +497,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  <!-- 6. Customer Ledger -->
  <section class="panel">
   <h2><span class="h2-left"><span class="h2-ico">👥</span>किसका कितना उधार बाकी?</span></h2>
-  <p class="note" style="margin:-6px 0 8px">प्रोफाइल खोलकर मासिक ब्याज (Paid/Due), भुगतान, मॉडिफाई, कॉल और नोटिफिकेशन देखें।</p>
+  <p class="note" style="margin:-6px 0 8px">नाम पर टैप करके ब्याज, भुगतान और बाकी रकम देखें।</p>
   <div id="personSummary"></div>
  </section>
 
@@ -503,14 +512,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <h2><span class="h2-left"><span class="h2-ico">🕒</span>हाल की एंट्री</span></h2>
   <div id="recent"></div>
  </section>
- <section class="panel" id="homeWalletPreview">
-  <h2><span class="h2-left"><span class="h2-ico">💰</span>पैसा अभी किसके पास है?</span><span class="muted small">Manage Settings ›</span></h2>
-  <div class="mini-grid" style="margin-bottom:0">
-   <div class="mini-stat"><small>कुल मौजूद रकम</small><b id="homeWalletTotal">₹0</b></div>
-   <div class="mini-stat"><small>व्यक्ति अनुसार</small><b id="homeWalletSummary" style="font-size:12px;line-height:1.5">Mummy · Papa · Self</b></div>
-  </div>
-  <button type="button" class="btn secondary" onclick="go('records');document.getElementById('walletSettingsPanel').scrollIntoView({behavior:'smooth',block:'start'})">Manage Settings में खोलें</button>
- </section>
+
 </section>
 
 <section id="borrow" class="view">
@@ -570,11 +572,13 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
    <div id="ePendingWrap" hidden><label for="ePending">बाकी देना है (₹)</label><input id="ePending" type="number" min=".01" step=".01" placeholder="बकाया रकम" disabled></div>
   </div>
   <div id="vendorDueWrap" hidden><label for="vendorDue">बाकी बिल की तारीख (वैकल्पिक)</label><input id="vendorDue" type="date" disabled></div>
+  <details id="expenseExtras" class="expense-extras"><summary>दुकानदार, नोट और बिल की फोटो</summary>
   <label for="ePerson">किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
   <label for="eNote">विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
   <label for="expenseBill">बिल की फोटो (वैकल्पिक)</label>
   <input type="file" id="expenseBill" accept="image/jpeg,image/png,image/webp" aria-describedby="billHint">
   <small id="billHint">JPG, PNG या WebP · अधिकतम 10 MB</small>
+  </details>
   <button class="btn" id="expenseSave">खर्च सेव करें</button>
  </form></section>
  <section class="panel" id="expenseContributionPanel">
@@ -1557,6 +1561,7 @@ $('expenseForm').onsubmit=async e=>{
   finally{form.inert=false;save.disabled=false;save.textContent='खर्च सेव करें';}
  }
  addEntry(entry);
+ $('expenseExtras').open=false;
  e.target.reset();$('eDate').value=today();
  syncCategorySelection();toggleVendorFields();
  showToast(pendingAmount>0?`खर्च सेव हो गया (${fmt(pendingAmount)} बाकी)।`:'खर्च सेव हो गया।');
