@@ -137,3 +137,21 @@ h2,.budget-top b,.modal-top h3 {color:var(--brand-deep)}
  .password-wrap button {top:0;bottom:0}
  .agenda-head select {font-size:16px}
 }
+
+.entry-shortcuts {grid-column:1/-1;background:linear-gradient(120deg,#fff9ef,#fffdfa 68%);border-top:3px solid #ad7650}
+.entry-shortcuts h2 {margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ledger-link {border:0;background:transparent;color:var(--brand);font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0 4px}
+.entry-shortcuts .quick {gap:8px}
+.entry-shortcuts .quick button {background:#fffaf3;border-color:#decdbd;color:#51353c;padding:10px 5px}
+.entry-shortcuts .quick .q-expense {background:#67263d;border-color:#67263d;color:white}
+.entry-shortcuts .quick-ico {background:transparent;box-shadow:none;height:28px}
+.expense-extras {margin:16px 0 4px;background:#fcf7f0;border:1px solid #dfd1c6;border-radius:12px;padding:0 12px}
+.expense-extras summary {padding:12px 0;min-height:44px;color:var(--brand);font-weight:650;cursor:pointer}
+.expense-extras[open] {padding-bottom:14px}
+#homeWalletPreview .mini-grid {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+#homeWalletSummary {overflow-wrap:anywhere}
+@media(max-width:680px){
+ .entry-shortcuts .quick button {font-size:14px}
+ .nav button[aria-current="page"] {background:#f6e5e8;color:#622038;border-radius:12px}
+ #expenseForm input[type=file] {width:100%}
+}
