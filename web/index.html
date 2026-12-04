@@ -1454,6 +1454,7 @@ window.editAmount=id=>{
    <label for="eeDate">तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
    ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label for="eeRate">मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
    ${isExp&&!x.settlementOf?`<label for="eePend">बाकी देना है (₹, वैकल्पिक)</label><input id="eePend" type="number" min="0" step="0.01" value="${esc(x.pendingAmount||'')}" placeholder="0 या खाली"><label for="eeVendorDue">बाकी बिल की तारीख</label><input id="eeVendorDue" type="date" value="${esc(x.vendorDue||'')}">`:''}
+   ${isExp?`<label for="eeBill">${x.billImage?'बिल की फोटो बदलें':'बिल की फोटो जोड़ें'}</label><input id="eeBill" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="eeBillHint"><small id="eeBillHint">JPG, PNG या WebP · अधिकतम 10 MB</small>`:''}
    <label for="eeNote">नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
    <div class="two">
     <button type="submit" class="btn">सेव करें</button>
@@ -1462,12 +1463,28 @@ window.editAmount=id=>{
   </form>
  `;
  if(!isBorrow)$('eePayer').value=x.walletPayer||'';
- $('editEntryForm').onsubmit=e=>{
+ $('editEntryForm').onsubmit=async e=>{
   e.preventDefault();
   let n=Number($('eeAmt').value);
   if(!Number.isFinite(n)||n<=0){showToast('सही रकम लिखें');return;}
   if(!isBorrow&&!canPay($('eePayer').value,n,x))return;
+  const form=e.currentTarget;
+  if(form.inert)return;
+  const file=isExp && $('eeBill').files[0];
+  let billImage;
+  if(file){
+   const submit=form.querySelector('[type=submit]');
+   form.inert=true;
+   submit.textContent='बिल अपलोड हो रहा है…';
+   try{billImage=await window.uploadExpenseBill(file);}
+   catch(error){showToast(error.message);return;}
+   finally{form.inert=false;submit.textContent='सेव करें';}
+   if(!form.isConnected || !$('appModal').classList.contains('open'))return;
+   if(db.entries.find(row=>row.id===id)!==x){showToast('एंट्री बदल गई है। इसे फिर खोलें।');return;}
+   if(!canPay($('eePayer').value,n,x))return;
+  }
   if(x.settlementOf && !adjustVendorBalance(x,n))return;
+  if(billImage)x.billImage=billImage;
   if(x.loanId)adjustEmiPayment(x,n,false);
   if(!isBorrow)x.walletPayer=$('eePayer').value;
   x.amount=n;
