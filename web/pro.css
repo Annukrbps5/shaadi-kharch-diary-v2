@@ -151,7 +151,7 @@ h2,.budget-top b,.modal-top h3 {color:var(--brand-deep)}
 #homeWalletPreview .mini-grid {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 #homeWalletSummary {overflow-wrap:anywhere}
 @media(max-width:680px){
- .entry-shortcuts .quick button {font-size:14px}
+ #overview > .entry-shortcuts {display:none}
  .nav button[aria-current="page"] {background:#f6e5e8;color:#622038;border-radius:12px}
  #expenseForm input[type=file] {width:100%}
 }
