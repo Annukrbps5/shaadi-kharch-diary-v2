@@ -392,6 +392,9 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 </section>
 <dialog id="billDialog" aria-label="खर्च का बिल" style="width:min(94vw,760px);max-height:90vh;border:0;border-radius:12px">
  <form method="dialog"><button class="btn secondary">बिल बंद करें</button></form>
+ <div id="billNav" hidden style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+  <button type="button" class="btn secondary" id="billPrev">‹ पिछली</button><span id="billPage" style="white-space:nowrap"></span><button type="button" class="btn secondary" id="billNext">अगली ›</button>
+ </div><p id="billStatus" role="status"></p>
  <img id="billPhoto" alt="खर्च का बिल" style="display:block;width:100%;height:auto;margin-top:10px">
 </dialog>
 <dialog id="apkDialog" class="apk-dialog panel" aria-labelledby="apkTitle">
@@ -576,8 +579,8 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <label for="ePerson">किसको पैसा दिया? (दुकानदार / व्यक्ति)</label><input id="ePerson" placeholder="जैसे: शर्मा टेंट हाउस, हलवाई जी">
   <label for="eNote">विवरण / आइटम नोट</label><textarea id="eNote" placeholder="जैसे टेंट और स्टेज के लिए एडवांस दिया"></textarea>
   <label for="expenseBill">बिल की फोटो (वैकल्पिक)</label>
-  <input type="file" id="expenseBill" accept="image/jpeg,image/png,image/webp" aria-describedby="billHint">
-  <small id="billHint">JPG, PNG या WebP · अधिकतम 10 MB</small>
+  <input type="file" id="expenseBill" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="billHint">
+  <small id="billHint">एक या अधिक JPG, PNG या WebP · हर फोटो अधिकतम 10 MB</small>
   </details>
   <button class="btn" id="expenseSave">खर्च सेव करें</button>
  </form></section>
@@ -849,6 +852,16 @@ function sums(){
 function balance(pid){return personStats(pid).due}
 function typeName(t,rt){if(t==='repay')return rt==='interest'?'ब्याज भुगतान':'मूलधन वापसी';return{borrow:'उधार लिया',expense:'खर्च',repay:'वापस किया'}[t]}
 
+function billPhotos(entry){
+ return [...new Set([entry?.billImage,...(Array.isArray(entry?.billImages)?entry.billImages:[])].filter(Boolean))];
+}
+async function uploadBillPhotos(files){
+ if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>10485760))
+  throw new Error('हर फोटो JPG, PNG या WebP और 10 MB तक होनी चाहिए।');
+ const names=[];
+ for(const file of files)names.push(await window.uploadExpenseBill(file));
+ return names;
+}
 function itemHtml(x){
  let p=db.people.find(p=>p.id===x.personId);
  let title=x.method==='बैंक EMI'?'बैंक EMI':x.type==='borrow'?(p?.name||'उधार'):x.type==='repay'?(p?.name||'वापसी'):x.category;
@@ -1454,7 +1467,7 @@ window.editAmount=id=>{
    <label for="eeDate">तारीख *</label><input id="eeDate" type="date" value="${esc(x.date)}" required>
    ${isBorrow?`<label for="eeHolder">उधार के पैसे किसके पास हैं?</label><input id="eeHolder" list="cashHolders" maxlength="80" value="${esc(x.cashHolder||'')}" placeholder="नाम चुनें या लिखें"${x.cashHolder?' required pattern=".*\\S.*"':''}><label for="eeRate">मासिक ब्याज दर (% प्रति माह — वैकल्पिक)</label><input id="eeRate" type="number" min="0" step="0.01" value="${esc(x.interestRate||'')}" placeholder="0 या खाली">`:''}
    ${isExp&&!x.settlementOf?`<label for="eePend">बाकी देना है (₹, वैकल्पिक)</label><input id="eePend" type="number" min="0" step="0.01" value="${esc(x.pendingAmount||'')}" placeholder="0 या खाली"><label for="eeVendorDue">बाकी बिल की तारीख</label><input id="eeVendorDue" type="date" value="${esc(x.vendorDue||'')}">`:''}
-   ${isExp?`<label for="eeBill">${x.billImage?'बिल की फोटो बदलें':'बिल की फोटो जोड़ें'}</label><input id="eeBill" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="eeBillHint"><small id="eeBillHint">JPG, PNG या WebP · अधिकतम 10 MB</small>`:''}
+   ${isExp?`${x.billImage?`<label for="eeBillMode">बिल की फोटो</label><select id="eeBillMode"><option value="append">और फोटो जोड़ें</option><option value="replace">पुरानी फोटो बदलें</option></select>`:''}<label for="eeBill">${x.billImage?'बिल की और फोटो जोड़ें':'बिल की फोटो जोड़ें'}</label><input id="eeBill" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="eeBillHint"><small id="eeBillHint">एक या अधिक JPG, PNG या WebP · हर फोटो अधिकतम 10 MB</small>`:''}
    <label for="eeNote">नोट</label><textarea id="eeNote">${esc(x.note||'')}</textarea>
    <div class="two">
     <button type="submit" class="btn">सेव करें</button>
@@ -1470,13 +1483,13 @@ window.editAmount=id=>{
   if(!isBorrow&&!canPay($('eePayer').value,n,x))return;
   const form=e.currentTarget;
   if(form.inert)return;
-  const file=isExp && $('eeBill').files[0];
-  let billImage;
-  if(file){
+  const files=isExp ? Array.from($('eeBill').files) : [];
+  let uploaded;
+  if(files.length){
    const submit=form.querySelector('[type=submit]');
    form.inert=true;
    submit.textContent='बिल अपलोड हो रहा है…';
-   try{billImage=await window.uploadExpenseBill(file);}
+   try{uploaded=await uploadBillPhotos(files);}
    catch(error){showToast(error.message);return;}
    finally{form.inert=false;submit.textContent='सेव करें';}
    if(!form.isConnected || !$('appModal').classList.contains('open'))return;
@@ -1484,7 +1497,11 @@ window.editAmount=id=>{
    if(!canPay($('eePayer').value,n,x))return;
   }
   if(x.settlementOf && !adjustVendorBalance(x,n))return;
-  if(billImage)x.billImage=billImage;
+  if(uploaded){
+   const existing=$('eeBillMode')?.value==='replace'?[]:billPhotos(x);
+   x.billImages=existing.concat(uploaded);
+   x.billImage=x.billImages[0];
+  }
   if(x.loanId)adjustEmiPayment(x,n,false);
   if(!isBorrow)x.walletPayer=$('eePayer').value;
   x.amount=n;
@@ -1565,14 +1582,15 @@ $('expenseForm').onsubmit=async e=>{
  const walletPayer=$('expensePayer').value;
   if(!canPay(walletPayer,amount))return;
   const entry={walletPayer,type:'expense',category,amount,pendingAmount,vendorDue:pendingAmount?$('vendorDue').value:'',date:$('eDate').value,payee:$('ePerson').value.trim(),note:$('eNote').value.trim()};
- const file=$('expenseBill').files[0], form=e.target, save=$('expenseSave');
+ const files=Array.from($('expenseBill').files), form=e.target, save=$('expenseSave');
  if(save.disabled)return;
- if(file){
+ if(files.length){
   form.inert=true;
   save.disabled=true;
   save.textContent='बिल अपलोड हो रहा है…';
   try{
-   entry.billImage=await window.uploadExpenseBill(file);
+   entry.billImages=await uploadBillPhotos(files);
+   entry.billImage=entry.billImages[0];
    if(!canPay(walletPayer,amount))return;
   }catch(error){showToast(error.message);return;}
   finally{form.inert=false;save.disabled=false;save.textContent='खर्च सेव करें';}
