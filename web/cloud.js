@@ -384,22 +384,44 @@ function validDiary(data) {
     return name;
   };
 
-  window.viewExpenseBill=async id=>{
-    const name=db.entries.find(row=>row.id===id)?.billImage;
+  let billRequest=0;
+  window.viewExpenseBill=async (id,index=0)=>{
+    const entry=db.entries.find(row=>row.id===id);
+    const names=typeof billPhotos==='function'?billPhotos(entry):[entry?.billImage];
     const owner=session?.user?.id;
+    const generation=++billRequest;
+    const dialog=$('billDialog'), photo=$('billPhoto'), status=$('billStatus');
+    if(photo.src)URL.revokeObjectURL(photo.src);
+    photo.removeAttribute('src');
+    photo.hidden=true;
+    if(status)status.textContent='बिल खुल रहा है…';
+    if($('billNav')){
+      $('billNav').hidden=names.length<2;
+      $('billPage').textContent=(index+1)+' / '+names.length;
+      $('billPrev').disabled=index===0;
+      $('billNext').disabled=index>=names.length-1;
+      $('billPrev').onclick=()=>window.viewExpenseBill(id,index-1);
+      $('billNext').onclick=()=>window.viewExpenseBill(id,index+1);
+    }
+    if(!dialog.open)dialog.showModal();
     try{
-      const image=await request(billPath(owner,name),{asBlob:true});
-      if(session?.user?.id!==owner)return;
-      const dialog=$('billDialog');
-      const photo=$('billPhoto');
-      if(photo.src)URL.revokeObjectURL(photo.src);
+      const image=await request(billPath(owner,names[index]),{asBlob:true});
+      if(session?.user?.id!==owner||generation!==billRequest||!dialog.open)return;
       photo.src=URL.createObjectURL(image);
-      if(!dialog.open)dialog.showModal();
-    }catch(error){showToast(error.message);}
+      await photo.decode();
+      if(generation!==billRequest||!dialog.open)return;
+      if(status)status.textContent='';
+      photo.hidden=false;
+    }catch(error){
+      if(generation!==billRequest)return;
+      if(status)status.textContent='बिल नहीं खुला। इंटरनेट जाँचकर फिर खोलें।';
+      else showToast(error.message);
+    }
   };
   $('billDialog')?.addEventListener('close',()=>{
+    ++billRequest;
     const photo=$('billPhoto');
-    URL.revokeObjectURL(photo.src);
+    if(photo.src)URL.revokeObjectURL(photo.src);
     photo.removeAttribute('src');
   });
 
