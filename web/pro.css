@@ -188,3 +188,28 @@ header {
   .nav {border-top:1px solid #d9c5b5;box-shadow:0 -4px 18px #49223410}
   .nav button[aria-current="page"] {background:#60233c;color:#fff7e8}
 }
+
+/* Invitation details: a seal on the cover and a ruled budget slip. */
+header .brandmark {
+  border-radius:50%;background:#fff1d5;border:2px solid #e4ba78;
+  box-shadow:0 0 0 3px #653347,0 0 0 4px #d2a669,0 5px 12px #240d1d55;
+}
+header .brandmark img {width:78%;height:78%;object-fit:contain}
+#overview .stats {
+  border:3px double #b99771;border-radius:18px 5px 18px 5px;
+}
+#overview .stats .s-expense {
+  background:radial-gradient(circle at 100% 100%,transparent 29px,#eac68b44 30px,transparent 31px 36px,#eac68b44 37px,transparent 38px),
+    linear-gradient(115deg,#551e34,#7e394e);
+}
+#overview #budgetCard {
+  position:relative;padding-inline-start:24px;
+  background:linear-gradient(90deg,transparent 9px,#bf885960 9px 10px,transparent 10px 13px,#bf885960 13px 14px,transparent 14px),
+    linear-gradient(115deg,#fff8e7,#f7ead2);
+  border:1px solid #d5b995;border-radius:5px 20px 5px 20px;
+}
+#budgetCard .progress-track {height:9px;background:#e6d6bc}
+#budgetCard .progress-fill {background:linear-gradient(90deg,#97652e,#853653)}
+@media(max-width:680px){
+  .nav button[aria-current="page"] {border-radius:18px 5px 18px 5px;box-shadow:inset 0 -2px #c59865}
+}
