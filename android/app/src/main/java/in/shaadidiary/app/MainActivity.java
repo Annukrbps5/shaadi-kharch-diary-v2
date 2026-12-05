@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
                 try {
                     if (file != null && ASSETS.containsKey(file)) {
                         return new WebResourceResponse(ASSETS.get(file), (file.endsWith(".webp") || file.endsWith(".png")) ? null : "UTF-8", 200, "OK",
-                            Map.of("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'"),
+                            Map.of("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'"),
                             getAssets().open(file.substring(1)));
                     }
                 } catch (IOException ignored) {}
@@ -84,6 +84,11 @@ public final class MainActivity extends Activity {
                 if (filePicker != null) filePicker.onReceiveValue(null);
                 filePicker = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                String[] types = params.getAcceptTypes();
+                if (types.length > 0 && !types[0].isEmpty()) {
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, types);
+                }
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 startActivityForResult(intent, OPEN);
                 return true;
             }
@@ -100,7 +105,14 @@ public final class MainActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == OPEN && filePicker != null) {
-            filePicker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            if (result == RESULT_OK && data != null && data.getClipData() != null) {
+                android.content.ClipData items = data.getClipData();
+                Uri[] images = new Uri[items.getItemCount()];
+                for (int i = 0; i < images.length; i++) images[i] = items.getItemAt(i).getUri();
+                filePicker.onReceiveValue(images);
+            } else {
+                filePicker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            }
             filePicker = null;
         }
         if (request == SAVE) {
