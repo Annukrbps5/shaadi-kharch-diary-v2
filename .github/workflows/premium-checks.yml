@@ -17,7 +17,7 @@ jobs:
           POSTGRES_PASSWORD: local-ci-only
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U postgres' --health-interval 3s
+          --health-cmd pg_isready --health-interval 3s
           --health-timeout 3s --health-retries 20
     env:
       PGHOST: 127.0.0.1

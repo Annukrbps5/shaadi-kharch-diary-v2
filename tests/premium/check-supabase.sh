@@ -5,11 +5,12 @@ scratch=$(mktemp -d)
 cd "$scratch"
 supabase init >/dev/null
 supabase migration new --help >/dev/null
+mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 supabase migration new premium_platform >/dev/null
 migration=$(find supabase/migrations -name '*_premium_platform.sql')
 cat "$root"/supabase/upgrade/{schema,access,finance,operations,admin}.sql > "$migration"
-cp -R "$root/supabase/functions" supabase/ 2>/dev/null || true
+cp -R "$root/supabase/functions" supabase/
 cat >> supabase/config.toml <<'TOML'
 
 [functions.vivah-admin-identity]
