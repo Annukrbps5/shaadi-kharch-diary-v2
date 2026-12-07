@@ -16,9 +16,9 @@ create function vk.session_valid() returns boolean language sql stable security 
  and not exists(select 1 from vk.accounts where user_id=auth.uid() and status<>'active')
  and not exists(select 1 from auth.users where id=auth.uid() and banned_until>now())
 $$;
-create function vk.active() returns boolean language sql stable security definer set search_path='' as $
+create function vk.active() returns boolean language sql stable security definer set search_path='' as $$
  select vk.session_valid() and ((vk.rules(auth.uid())->>'devices') is null or exists(select 1 from vk.bindings b where b.owner=auth.uid() and b.session_id=(auth.jwt()->>'session_id')::uuid))
-$;
+$$;
 create function vk.can(perm text) returns boolean language sql stable set search_path='' as $$
  select vk.active() and (auth.jwt()->>'aal')='aal2' and exists(select 1 from vk.staff s join vk.roles r on s.role_code=r.code
  where s.user_id=auth.uid() and ('*'=any(r.permissions) or perm=any(r.permissions)))
@@ -48,9 +48,9 @@ create function vk.context() returns jsonb language sql stable set search_path='
  'permissions',case when vk.active() and (auth.jwt()->>'aal')='aal2' then
  coalesce((select to_jsonb(r.permissions) from vk.staff s join vk.roles r on r.code=s.role_code where s.user_id=auth.uid()),'[]') else '[]'::jsonb end)
 $$;
-create function vk.public_settings() returns jsonb language sql stable security definer set search_path='' as $
+create function vk.public_settings() returns jsonb language sql stable security definer set search_path='' as $$
  select vk.live_settings()-'rules'-'templates'
-$;
+$$;
 grant usage on schema vk to anon;
 grant execute on function vk.public_settings() to anon,authenticated;
 create function public.vk_public_settings() returns jsonb language sql stable security invoker set search_path='' as $$select vk.public_settings()$$;

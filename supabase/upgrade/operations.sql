@@ -81,7 +81,7 @@ begin
   foreach k in array array['modules','navigation','labels','templates'] loop
    if jsonb_typeof(d->k) is distinct from 'object' then raise exception 'Expected object for %',k;end if;
    for elem in select value from jsonb_each(d->k) loop
-    if jsonb_typeof(elem)<>case when k in ('modules','navigation') then 'boolean' else 'string' end then raise exception 'Invalid settings value';end if;
+    if jsonb_typeof(elem)<>(case when k in ('modules','navigation') then 'boolean' else 'string' end) then raise exception 'Invalid settings value';end if;
    end loop;
   end loop;
   foreach k in array array['categories','paymentMethods'] loop
