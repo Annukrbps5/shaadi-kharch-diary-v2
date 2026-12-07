@@ -153,3 +153,51 @@ begin
  end if;
  perform vk.log(op,target,a->>'reason',old_value,result);return result;
 end $$;
+create function vk.identity_begin(a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare target_id uuid=(a->>'target')::uuid; task_id uuid=(a->>'id')::uuid; mode text=a->>'operation'; desired jsonb=a->'requested'; old_value jsonb;r vk.identity_jobs;
+begin
+ perform vk.require_perm('users.manage');perform vk.reason(a->>'reason');
+ if mode not in ('create','update','reset') or mode is null or task_id is null or jsonb_typeof(desired) is distinct from 'object' or (desired-array['name','email','phone'])<>'{}' then raise exception 'Invalid identity request';end if;
+ if mode='create' and target_id is not null or mode<>'create' and target_id is null then raise exception 'Missing or unexpected account';end if;
+ if target_id=auth.uid() then raise insufficient_privilege;end if;
+ if target_id is not null then
+  if exists(select 1 from vk.staff where user_id=target_id) then perform vk.require_perm('roles.manage');end if;
+  select jsonb_build_object('name',u.raw_user_meta_data->>'full_name','email',u.email,'phone',coalesce(nullif(u.phone,''),(select phone from public.vivah_mobile_login_map where email=u.email limit 1))) into old_value from auth.users u where u.id=target_id;
+  if not found then raise exception 'Unknown user';end if;
+ end if;
+ if desired?'phone' and ((desired->>'phone') !~ '^[+][1-9][0-9]{7,14}$' or
+ exists(select 1 from public.vivah_mobile_login_map m where m.phone=desired->>'phone' and lower(m.email) is distinct from lower(old_value->>'email')) or
+ exists(select 1 from auth.users u where u.id is distinct from target_id and (u.phone=desired->>'phone' or u.email='number-'||substr(desired->>'phone',2)||'@mobile.shaadi-kharch-diary-three.vercel.app'))) then raise exception 'Phone unavailable';end if;
+ insert into vk.identity_jobs(id,actor,target,operation,requested,reason,before_value) values(task_id,auth.uid(),target_id,mode,desired,vk.reason(a->>'reason'),old_value) on conflict do nothing returning * into r;
+ if not found then raise exception 'Identity request already recorded. Check its status before retrying';end if;
+ perform vk.log('identity.'||mode||'.requested',target_id,a->>'reason',old_value,desired);
+ return jsonb_build_object('job',r.id,'before',old_value);
+end $$;
+create function vk.identity_finish(job_id uuid,who uuid,ok boolean) returns void language plpgsql security definer set search_path='' as $$
+declare j vk.identity_jobs;u auth.users;after_value jsonb;
+begin
+ select * into strict j from vk.identity_jobs where id=job_id for update;
+ if j.completed_at is not null then return;end if;
+ if ok then
+  if who is null or (j.target is not null and j.target<>who) then raise exception 'Invalid identity result';end if;
+  select * into strict u from auth.users where id=who;
+  after_value=jsonb_build_object('name',u.raw_user_meta_data->>'full_name','email',u.email,'phone',u.phone,'password_reset',j.operation='reset');
+  if j.operation in ('create','update') then
+   if j.requested?'phone' then
+    delete from public.vivah_mobile_login_map where lower(email)=lower(j.before_value->>'email') and phone<>j.requested->>'phone';
+    insert into public.vivah_mobile_login_map(phone,email) values(j.requested->>'phone',u.email) on conflict(phone) do update set email=excluded.email
+      where lower(public.vivah_mobile_login_map.email) in (lower(u.email),lower(j.before_value->>'email'));
+    if not found then raise exception 'Identity mapping needs reconciliation';end if;
+   elsif j.requested?'email' then
+    update public.vivah_mobile_login_map set email=u.email where lower(email)=lower(j.before_value->>'email');
+   end if;
+  end if;
+  if j.operation in ('reset','update') then insert into vk.session_blocks select id,who,now() from auth.sessions where user_id=who on conflict do nothing;end if;
+ end if;
+ update vk.identity_jobs set completed_at=now(),outcome=case when ok then 'applied' else 'rejected' end,target=coalesce(who,target) where id=j.id;
+ insert into vk.audit(actor,subject,action,reason,before_value,after_value) values(j.actor,coalesce(who,j.target),'identity.'||j.operation||case when ok then '.applied' else '.rejected' end,j.reason,j.before_value,after_value);
+end $$;
+create function public.vk_identity_finish(job_id uuid,who uuid,ok boolean) returns void language sql security invoker set search_path='' as $$select vk.identity_finish(job_id,who,ok)$$;
+revoke all on function public.vk_identity_finish(uuid,uuid,boolean) from public,anon,authenticated;
+grant usage on schema vk to service_role;
+grant execute on function public.vk_identity_finish(uuid,uuid,boolean),vk.identity_finish(uuid,uuid,boolean) to service_role;

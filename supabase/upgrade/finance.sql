@@ -93,7 +93,7 @@ begin
  if not vk.owns_wedding(who,w) then raise insufficient_privilege;end if;
  select * into data,stamp from vk.diary(who,w);
  if op='snapshots' then
-  select coalesce(jsonb_agg(to_jsonb(sq) order by id desc),'[]') into result from (select id,stamp,source,created_at from vk.snapshots where owner=who and wedding_id=w order by id desc limit 50) sq;
+  select coalesce(jsonb_agg(to_jsonb(sq) order by id desc),'[]') into result from (select b.id,b.stamp,b.source,b.created_at from vk.snapshots b where b.owner=who and b.wedding_id=w order by b.id desc limit 50) sq;
   return jsonb_build_object('items',result,'stamp',stamp);
  elsif op='backup_now' then
   if data is null then raise exception 'Sync the diary first';end if;

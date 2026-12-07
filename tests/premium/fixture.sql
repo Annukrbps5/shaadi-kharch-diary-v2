@@ -1,5 +1,5 @@
 -- Disposable CI database only. These schemas stand in for GoTrue and Storage.
-create role anon;create role authenticated;
+create role service_role bypassrls;create role anon;create role authenticated;
 create schema auth;create schema storage;
 create table auth.users(id uuid primary key,email text,phone text,raw_user_meta_data jsonb default '{}',created_at timestamptz default now(),last_sign_in_at timestamptz,banned_until timestamptz);
 create table auth.sessions(id uuid primary key,user_id uuid references auth.users,created_at timestamptz default now(),not_after timestamptz);

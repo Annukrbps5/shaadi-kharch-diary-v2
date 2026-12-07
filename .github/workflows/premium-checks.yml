@@ -17,7 +17,7 @@ jobs:
           POSTGRES_PASSWORD: local-ci-only
         ports: ['5432:5432']
         options: >-
-          --health-cmd pg_isready --health-interval 3s
+          --health-cmd 'pg_isready -U postgres' --health-interval 3s
           --health-timeout 3s --health-retries 20
     env:
       PGHOST: 127.0.0.1
@@ -28,3 +28,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test schema, roles, accounting, restore and backup portability
         run: bash tests/premium/check-database.sh
+  supabase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start an isolated Supabase stack and exercise the actual HTTP APIs
+        run: bash tests/premium/check-supabase.sh

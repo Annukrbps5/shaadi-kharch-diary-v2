@@ -150,3 +150,13 @@ create table vk.requests (
  actor uuid not null references auth.users on delete cascade, id uuid not null, action text not null, arguments jsonb not null,
  result jsonb not null, primary key(actor,id)
 );
+
+create table vk.identity_jobs (
+ id uuid primary key, actor uuid not null, target uuid, operation text not null,
+ requested jsonb not null, reason text not null, before_value jsonb, completed_at timestamptz,outcome text,created_at timestamptz not null default now()
+);
+-- The deployed login mapping exists in production; new isolated environments need it too.
+create table if not exists public.vivah_mobile_login_map(phone text primary key,email text not null,created_at timestamptz default now());
+alter table public.vivah_mobile_login_map enable row level security;
+revoke all on public.vivah_mobile_login_map from public,anon,authenticated;
+grant select on public.vivah_mobile_login_map to service_role;

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$PWD
+scratch=$(mktemp -d)
+cd "$scratch"
+supabase init >/dev/null
+supabase migration new --help >/dev/null
+cp "$root"/supabase/migrations/*.sql supabase/migrations/
+supabase migration new premium_platform >/dev/null
+migration=$(find supabase/migrations -name '*_premium_platform.sql')
+cat "$root"/supabase/upgrade/{schema,access,finance,operations,admin}.sql > "$migration"
+cp -R "$root/supabase/functions" supabase/ 2>/dev/null || true
+cat >> supabase/config.toml <<'TOML'
+
+[functions.vivah-admin-identity]
+verify_jwt = false
+[functions.vivah-mobile-login]
+verify_jwt = false
+TOML
+supabase start --help >/dev/null
+supabase start -x studio,logflare,vector,imgproxy,supavisor,realtime > "$scratch/start.log" || { docker ps --format '{{.Names}} {{.Status}}'; exit 1; }
+supabase status --output env > "$scratch/keys.env"
+# Local stack secrets stay on this runner. They never enter job outputs or artifacts.
+set -a
+source "$scratch/keys.env"
+set +a
+export VIVAH_LOCAL_TEST=1 VIVAH_TEST_SUPABASE_URL="$API_URL" VIVAH_TEST_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+cd "$root"
+node scripts/configure-cloud.cjs
+node tests/premium/http-check.cjs
