@@ -50,3 +50,41 @@ begin select (s->>'id')::bigint into snap from jsonb_array_elements(r->'items') 
 end$$;
 reset role;
 select pg_temp.must((select count(*)=1 from vk.audit where action='correct_entry' and before_value->>'amount'='125' and after_value->>'amount'='100.75'),'before and after evidence');
+
+-- Additional controls, optimistic concurrency and reversibility.
+set role authenticated;
+select pg_temp.claim(1,'aal1');
+select public.vk_api('save_wedding','{"id":"00000000-0000-4000-8000-000000000001","name":"First wedding"}');
+select public.vk_api('save_vendor','{"id":"a0000000-0000-4000-8000-000000000001","name":"Florist","phone":"","notes":"Delivery at noon"}');
+select pg_temp.must(public.vk_api('vendors')->0->>'name'='Florist','vendor contact');
+select pg_temp.must(jsonb_array_length(public.vk_api('owner_export')->'gifts')=1,'owner portability');
+select pg_temp.denied('select public.vk_api(''doctor'')');
+select pg_temp.claim(2,'aal2');
+do $$declare who uuid='00000000-0000-4000-8000-000000000001';r jsonb;g jsonb;t jsonb;k uuid=gen_random_uuid();args jsonb;
+begin
+ perform pg_temp.must(jsonb_array_length(public.vk_api('metric','{"metric":"users"}'))>0,'dashboard details');
+ perform pg_temp.must((public.vk_api('doctor')->>'invalid_snapshots')::int=0,'snapshot checksums');
+ perform pg_temp.must(public.vk_api('security_report')?'failed_24h','security dashboard');
+ r=public.vk_api('review_extras',jsonb_build_object('owner',who,'reason','Ticket investigation'));g=r->'gifts'->0;
+ args=jsonb_build_object('owner',who,'id',g->>'id','reason','Duplicate gift reported','expected',g,'request_id',k);
+ t=public.vk_api('cancel_gift',args);
+ perform pg_temp.must(public.vk_api('cancel_gift',args)->>'already_applied'='true','financial retry');
+ perform public.vk_api('restore_gift',jsonb_build_object('owner',who,'id',g->>'id','reason','Verified gift receipt','expected',t));
+ r=public.vk_api('diary_review',jsonb_build_object('owner',who,'reason','Confirm latest record'));
+ perform public.vk_api('mark_review',jsonb_build_object('owner',who,'stamp',r->>'stamp','reason','Checked against owner invoice'));
+ perform pg_temp.must(jsonb_array_length(public.vk_api('users','{"review":"reviewed"}'))=1,'review workflow');
+ perform public.vk_api('overrides',jsonb_build_object('owner',who,'rules','{"devices":1,"shagun":false,"storage_mb":0,"weddings_limit":1,"transactions":1}'::jsonb,'reason','Temporary fixture controls'));
+end $$;
+select pg_temp.claim(1,'aal1');
+select pg_temp.denied('select public.vk_api(''gifts'')');
+do $$begin
+ begin perform public.vk_api('save_wedding','{"id":"10000000-2100-4000-8000-000000000001","name":"Extra"}');raise exception 'Unexpected wedding limit success';
+ exception when raise_exception then if sqlerrm<>'Wedding profile limit reached' then raise;end if;end;
+ begin update public.diary_backups set payload=jsonb_set(payload,'{entries}',payload->'entries'||'[{"id":"second","type":"expense","amount":5,"date":"2026-12-01"}]'::jsonb) where user_id=auth.uid();raise exception 'Unexpected transaction limit success';
+ exception when raise_exception then if sqlerrm<>'Transaction limit reached' then raise;end if;end;
+end $$;
+reset role;
+select set_config('request.jwt.claims','{}',false);
+select vk.run_maintenance();
+select pg_temp.must((select error is null and last_success is not null from vk.jobs where job='scheduled backups and reminders'),'scheduled snapshot execution');
+select pg_temp.must((select count(*)>0 from vk.snapshots where source='scheduled'),'scheduled backup');

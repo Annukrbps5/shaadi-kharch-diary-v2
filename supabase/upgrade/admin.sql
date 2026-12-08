@@ -18,10 +18,11 @@ begin
  if op='users' then
   perform vk.require_perm('users.read');
   select coalesce(jsonb_agg(to_jsonb(sq) order by created_at desc,id),'[]') into result from (
-   select u.id,u.raw_user_meta_data->>'full_name' as name,u.email,u.phone,u.created_at,u.last_sign_in_at,coalesce(v.status,'active') status,
-    vk.active_plan(u.id) plan,st.role_code from auth.users u left join vk.accounts v on v.user_id=u.id left join vk.staff st on st.user_id=u.id
+   select u.id,u.raw_user_meta_data->>'full_name' as name,u.email,coalesce(nullif('+'||ltrim(coalesce(u.phone,''),'+'),'+'),(select m.phone from public.vivah_mobile_login_map m where m.email=u.email limit 1),case when u.email like 'number-%@mobile.shaadi-kharch-diary-three.vercel.app' then '+'||split_part(substr(u.email,8),'@',1) end) as phone,u.created_at,u.last_sign_in_at,coalesce(v.status,'active') status,
+    vk.active_plan(u.id) plan,st.role_code,case when d.user_id is null then 'empty' when rv.snapshot_at=d.saved_at then 'reviewed' else 'pending' end review from auth.users u left join vk.accounts v on v.user_id=u.id left join vk.staff st on st.user_id=u.id left join public.diary_backups d on d.user_id=u.id left join vivah_internal.reviews rv on rv.user_id=u.id
    where (coalesce(a->>'q','')='' or concat_ws(' ',u.raw_user_meta_data->>'full_name',u.email,u.phone,u.id::text) ilike '%'||left(a->>'q',120)||'%')
    and (nullif(a->>'status','') is null or coalesce(v.status,'active')=a->>'status') and (nullif(a->>'plan','') is null or vk.active_plan(u.id)=a->>'plan')
+   and (nullif(a->>'review','') is null or a->>'review'=case when d.user_id is null then 'empty' when rv.snapshot_at=d.saved_at then 'reviewed' else 'pending' end)
    order by u.created_at desc,u.id limit 50 offset greatest(0,coalesce((a->>'offset')::int,0)))sq;return result;
  elsif op='devices' then
   if who is distinct from auth.uid() then perform vk.require_perm('users.read');end if;
@@ -50,7 +51,7 @@ begin
   perform vk.require_perm('roles.manage');role=a->>'role';
   if role in ('super_admin','admin','support_admin','legacy_reader') then raise exception 'Built-in role';end if;
   select coalesce(array_agg(value),'{}') into arr from jsonb_array_elements_text(a->'permissions');
-  if not(arr <@ array['users.read','finance.read','finance.correct','billing.manage','support.manage','reports.read','config.edit','notify.send','health.read','audit.read']) then raise exception 'Unsupported permission';end if;
+  if not(arr <@ array['users.read','users.manage','health.repair','finance.read','finance.correct','billing.manage','support.manage','reports.read','config.edit','notify.send','health.read','audit.read']) then raise exception 'Unsupported permission';end if;
   select to_jsonb(r) into old_value from vk.roles r where code=role;
   insert into vk.roles values(role,arr) on conflict(code) do update set permissions=excluded.permissions;new_value=jsonb_build_object('role',role,'permissions',arr);
  elsif op in ('account_status','overrides','profile') then
@@ -87,7 +88,7 @@ begin
   result=jsonb_build_object('checked_at',clock_timestamp(),'db',current_database(),'db_bytes',pg_database_size(current_database()),
    'protected_diaries',(select relrowsecurity from pg_class where oid='public.diary_backups'::regclass),
    'private_bills',(select not public from storage.buckets where id='vivah-expense-bills'),
-   'storage_bytes',(select coalesce(sum((metadata->>'size')::bigint),0) from storage.objects where bucket_id='vivah-expense-bills'),
+   'storage_bytes',(select coalesce(sum((metadata->>'size')::bigint),0) from storage.objects where bucket_id in ('vivah-expense-bills','vivah-wedding-documents')),
    'last_snapshot',(select max(created_at) from vk.snapshots),'snapshots',(select count(*) from vk.snapshots),
    'jobs',(select coalesce(jsonb_agg(to_jsonb(j)),'[]') from vk.jobs j));
  elsif op='usage' then
@@ -125,6 +126,7 @@ begin
  when op in ('vendors','save_vendor','documents','attach_document') then out_value=vk.directory(op,a);
  when op='doctor' then out_value=vk.doctor(a);
  when op='report_error' then out_value=vk.report_error(a);
+ when op='mark_review' then out_value=vk.mark_review(a);
  when op='security_report' then out_value=vk.security_report();
  when op='review_extras' then out_value=vk.review_extras(a);
  when op in ('correct_wedding','correct_gift','cancel_gift','restore_gift') then out_value=vk.correct_extra(op,a);

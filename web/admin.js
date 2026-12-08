@@ -3,7 +3,7 @@
  const P=Portal,{V,label,section,card,text,row,button,form,field,api,write,refresh,empty,amount,date,perm,reason}=P;
  const has=k=>()=>perm(k),optional=(k,t,type='text',v='')=>field(k,t,type,v,null,false);
  const choice=(k,t,values,v='')=>field(k,t,'',v,values);
- const permissions=['users.read','finance.read','finance.correct','billing.manage','support.manage','reports.read','config.edit','notify.send','health.read','audit.read'];
+ const permissions=['users.read','users.manage','health.repair','finance.read','finance.correct','billing.manage','support.manage','reports.read','config.edit','notify.send','health.read','audit.read'];
  const modules=['overview','expense','borrow','loan','repay','shagun','weddings','wallet','billing','reports','exports','backup','attachments'];
  const statuses=['active','inactive','suspended','blocked'];
  let target,filters={},offset=0;
@@ -45,10 +45,10 @@
  }
  section('users','खाते और पहुँच|Users & access',async root=>{
    const fbox=card(root,'खाता खोजें|Find an account');
-   form(fbox,null,[optional('q','नाम, मोबाइल, ईमेल|Name, mobile or email','search',filters.q),choice('status','स्थिति|Status',[['','सभी|All'],...statuses],filters.status||''),optional('plan','प्लान कोड|Plan code','text',filters.plan)],async a=>{filters=a;offset=0;target=null;await refresh()},'खोजें|Search');
+   form(fbox,null,[optional('q','नाम, मोबाइल, ईमेल|Name, mobile or email','search',filters.q),choice('status','स्थिति|Status',[['','सभी|All'],...statuses],filters.status||''),optional('plan','प्लान कोड|Plan code','text',filters.plan),choice('review','डायरी जाँच|Ledger review',[['','सभी|All'],['pending','जाँच बाकी|Pending'],['reviewed','जाँची हुई|Reviewed'],['empty','खाली|Empty']],filters.review||'')],async a=>{filters=a;offset=0;target=null;await refresh()},'खोजें|Search');
    if(perm('users.manage'))identity(root,'create');
    const users=await api('users',{...filters,offset});empty(root,users);
-   for(const u of users)row(root,u.name||u.email||u.id,[u.phone||u.email,u.plan,u.status].filter(Boolean).join(' · '),button('खोलें|Open',async()=>{target=u;await refresh();document.getElementById('selected-user')?.scrollIntoView()}));
+   for(const u of users)row(root,u.name||u.email||u.id,[u.phone||u.email,u.plan,u.status,u.review].filter(Boolean).join(' · '),button('खोलें|Open',async()=>{target=u;await refresh();document.getElementById('selected-user')?.scrollIntoView()}));
    const paging=P.el('div',undefined,'vk-actions');root.append(paging);
    if(offset)paging.append(button('पिछला|Previous',()=>{offset=Math.max(0,offset-50);return refresh()}));if(users.length===50)paging.append(button('अगला|Next',()=>{offset+=50;return refresh()}));
    if(target){const detail=P.el('div');detail.id='selected-user';root.append(detail);await userDetails(detail,target)}
@@ -69,6 +69,7 @@
          form(ledger,g.voided?'शगुन बहाल करें|Restore gift':'शगुन रद्द करें|Cancel gift',[reason()],async(b,key)=>{await write(g.voided?'restore_gift':'cancel_gift',{...scope,...b,id:g.id,expected:g},key);await refresh()});
        }}
      if(!out?.payload){text(ledger,label('इस डायरी में कोई लेनदेन नहीं है।|This ledger has no transactions.'));return}
+     if(perm('finance.correct')&&scope.wedding===scope.owner)form(ledger,'इस संस्करण को जाँचा हुआ दर्ज करें|Mark this version reviewed',[reason()],async(b,key)=>{await write('mark_review',{owner:scope.owner,stamp:out.stamp,reason:b.reason},key);await refresh()});
      const change=async(op,fields,key)=>{await write(op,{...scope,stamp:out.stamp,...fields},key);await refresh()};
      for(const e of out.payload.entries||[]){row(ledger,e.payee||e.category||e.type,e.date+' · '+amount(Math.round(Number(e.amount)*100))+' · '+(e.note||''));
        if(perm('finance.correct')){const linked=e.type!=='expense'||e.walletPayer||e.loanId||e.settlementOf||e.lastSettlementId||Number(e.pendingAmount)>0||(out.payload.entries||[]).some(t=>t.settlementOf===e.id);

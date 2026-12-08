@@ -39,6 +39,8 @@ begin
  'invoices',(select coalesce(jsonb_agg(to_jsonb(i)),'[]') from vk.invoices i where owner=who),
  'payments',(select coalesce(jsonb_agg(to_jsonb(p)),'[]') from vk.payments p join vk.invoices i on i.id=p.invoice_id where i.owner=who),
  'tickets',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from vk.tickets t where owner=who),
+ 'vendors',(select coalesce(jsonb_agg(to_jsonb(v)),'[]') from vk.vendors v where owner=who),
+ 'documents',(select coalesce(jsonb_agg(to_jsonb(d)),'[]') from vk.documents d where owner=who),
  'replies',(select coalesce(jsonb_agg(to_jsonb(r)),'[]') from vk.replies r join vk.tickets t on t.id=r.ticket_id where t.owner=who));
 end $$;
 create function vk.annotate(a jsonb) returns jsonb language plpgsql set search_path='' as $$
@@ -99,7 +101,13 @@ begin
    if found then insert into vk.messages(id,audience,target,kind,title,body) values(gen_random_uuid(),'user',s.user_id,'subscription','सदस्यता की अवधि समाप्त होने वाली है',s.plan||' · '||to_char(s.valid_until at time zone 'Asia/Kolkata','YYYY-MM-DD'));inserted=inserted+1;end if;
   end loop;
   update vk.jobs set error=null,affected=snap+inserted where job='scheduled backups and reminders';
- exception when others then update vk.jobs set error=sqlstate||' '||left(sqlerrm,300) where job='scheduled backups and reminders';
+ exception when others then
+  if not exists(select 1 from vk.jobs where job='scheduled backups and reminders' and error is not null) then
+   insert into vk.messages(id,audience,target,kind,title,body)
+    select gen_random_uuid(),'user',s.user_id,'maintenance','Backup job needs attention','Open System health and review the last backup run.'
+    from vk.staff s join vk.roles r on r.code=s.role_code where '*'=any(r.permissions) or 'health.read'=any(r.permissions);
+  end if;
+  update vk.jobs set error=sqlstate||' '||left(sqlerrm,300) where job='scheduled backups and reminders';
  end;
 end $$;
 do $$begin
@@ -249,4 +257,14 @@ begin
    if not exists(select 1 from jsonb_array_elements(coalesce(data->'entries','[]')) e where e->>'id'=a->>'entry_id') then raise exception 'Unknown ledger entry';end if;end if;
   insert into vk.documents as x(id,owner,wedding_id,title,object_name,entry_id) values((a->>'id')::uuid,who,w,a->>'title',target_name,nullif(a->>'entry_id','')) returning to_jsonb(x) into r;
  end if;return r;
+end $$;
+
+create function vk.mark_review(a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare who uuid=(a->>'owner')::uuid;stamp timestamptz=(a->>'stamp')::timestamptz;oldrow jsonb;newrow jsonb;
+begin
+ perform vk.require_perm('finance.correct');perform vk.reason(a->>'reason');
+ perform 1 from public.diary_backups where user_id=who and saved_at=stamp for share;if not found then raise exception 'Diary changed. Reload before reviewing';end if;
+ select to_jsonb(r) into oldrow from vivah_internal.reviews r where user_id=who;
+ insert into vivah_internal.reviews as r values(who,stamp,auth.uid()) on conflict(user_id) do update set snapshot_at=excluded.snapshot_at,reviewer=excluded.reviewer returning to_jsonb(r) into newrow;
+ perform vk.log('mark_review',who,a->>'reason',oldrow,newrow);return 'true';
 end $$;
