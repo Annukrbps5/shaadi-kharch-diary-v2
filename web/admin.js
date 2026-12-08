@@ -126,6 +126,12 @@
  section('health','सिस्टम जाँच|System health',async root=>{
    const t=performance.now(),h=await api('health');const box=card(root,'डेटाबेस और स्टोरेज|Database & storage');row(box,'API',Math.round(performance.now()-t)+' ms · '+date(h.checked_at));row(box,'PostgreSQL',h.db+' · '+(h.db_bytes/1048576).toFixed(1)+' MB');row(box,label('डायरी सुरक्षा|Diary row security'),String(h.protected_diaries));row(box,label('निजी बिल स्टोरेज|Private receipt storage'),String(h.private_bills)+' · '+(h.storage_bytes/1048576).toFixed(2)+' MB');row(box,label('अंतिम बैकअप|Latest snapshot'),date(h.last_snapshot)+' · '+h.snapshots);
    for(const j of h.jobs)row(box,j.job,j.error||date(j.last_success));if(h.issues)for(const issue of h.issues)row(box,issue.label,String(issue.value));
+   const d=await api('doctor');const diag=card(root,'ERP Doctor');
+   row(diag,label('बैकअप चेकसम|Backup checksums'),d.snapshot_samples+' · '+label('त्रुटियाँ|Errors')+' '+d.invalid_snapshots);
+   row(diag,label('चालान मिलान त्रुटियाँ|Invoice balance exceptions'),String(d.unbalanced_invoices_sample));
+   row(diag,label('बैकअप शेड्यूलर|Backup scheduler'),d.scheduler.available?'pg_cron':'Unavailable');
+   for(const e of d.errors)row(diag,e.screen+' · '+e.kind,String(e.hits)+' · '+date(e.last_seen));
+   if(perm('health.repair'))form(diag,'बैकअप कार्य फिर चलाएँ|Retry backup job',[reason()],async(a,key)=>{await write('doctor',{repair:'snapshots',reason:a.reason},key);await refresh()});
    root.append(button('फिर जाँचें|Check again',refresh));
  },has('health.read'));
  section('security','लॉगिन और सुरक्षा|Login & security',async root=>{

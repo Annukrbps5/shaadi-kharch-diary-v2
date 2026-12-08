@@ -154,3 +154,62 @@ begin
  insert into vk.messages(id,audience,target,kind,title,body) values(gen_random_uuid(),'user',who,'correction','शादी के रिकॉर्ड में बदलाव',why);
  return newrow;
 end $$;
+
+create function vk.wallet_balances(payload jsonb) returns table(holder text,paise numeric) language sql immutable set search_path='' as $$
+ select holder,sum(value) from (
+   select m->>'name' holder,case when m->>'kind'='set' then (m->>'delta')::numeric else -(m->>'paisa')::numeric end value from jsonb_array_elements(coalesce(payload->'walletMoves','[]')) m
+   union all select m->>'to',(m->>'paisa')::numeric from jsonb_array_elements(coalesce(payload->'walletMoves','[]')) m where m->>'kind'='transfer'
+   union all select e->>'walletPayer',-round((e->>'amount')::numeric*100) from jsonb_array_elements(coalesce(payload->'entries','[]')) e where e->>'type' in ('expense','repay') and coalesce(e->>'walletPayer','')<>''
+ ) ledger group by holder
+$$;
+create function vk.guard_balances() returns trigger language plpgsql security definer set search_path='' as $$
+declare prior jsonb='{}'; model jsonb; initial numeric;p jsonb;interest numeric;principal numeric;paid numeric;
+begin
+ if tg_op='UPDATE' then prior=old.payload;end if;
+ if new.payload->'entries' is not distinct from prior->'entries' and new.payload->'walletMoves' is not distinct from prior->'walletMoves' and new.payload->'loans' is not distinct from prior->'loans' then return new;end if;
+ if exists(select 1 from vk.wallet_balances(new.payload) n left join vk.wallet_balances(prior) o using(holder) where n.paise<least(coalesce(o.paise,0),0)) then raise exception 'A holder balance would become negative. Refresh and review the payment';end if;
+ for model in select value from jsonb_array_elements(coalesce(new.payload->'loans','[]')) where value->>'interestModel'='reducing' loop
+  initial=round((model->>'principal')::numeric*100);paid=0;
+  if initial<=0 or (model->>'rate')::numeric<0 then raise exception 'Invalid loan terms';end if;
+  for p in select value from jsonb_array_elements(coalesce(new.payload->'entries','[]')) where value->>'loanId'=model->>'id' order by value->>'installmentDue',value->>'id' loop
+   interest=round((initial-paid)*coalesce((model->>'rate')::numeric,0)/1200);
+   principal=round((p->>'amount')::numeric*100)-interest;
+   if principal<0 or paid+principal>initial or (p->>'interestPart')::numeric*100 is distinct from interest
+    or (p->>'principalPart')::numeric*100 is distinct from principal then raise exception 'EMI allocation needs reconciliation';end if;
+   paid=paid+principal;
+  end loop;
+  if round((model->>'paidPrincipal')::numeric*100) is distinct from paid then raise exception 'EMI principal balance mismatch';end if;
+ end loop;return new;
+end $$;
+create trigger vk_validate_balances before insert or update of payload on public.diary_backups for each row execute function vk.guard_balances();
+create trigger vk_validate_balances before insert or update of payload on public.vk_wedding_diaries for each row execute function vk.guard_balances();
+alter table vk.snapshots add column checksum text;
+create function vk.snapshot_checksum() returns trigger language plpgsql set search_path='' as $$
+begin new.checksum=encode(sha256(convert_to(new.payload::text,'UTF8')),'hex');return new;end $$;
+create trigger vk_checksum before insert on vk.snapshots for each row execute function vk.snapshot_checksum();
+alter table vk.snapshots alter column checksum set not null;
+create table vk.errors(owner uuid references auth.users on delete cascade,day date,screen text,kind text,last_seen timestamptz not null,hits int not null,primary key(owner,day,screen,kind));
+create function vk.report_error(a jsonb) returns jsonb language plpgsql set search_path='' as $$
+begin
+ if a->>'screen' not in ('diary','admin','account') or a->>'kind' not in ('render','network','sync','form') then raise exception 'Unsupported error';end if;
+ insert into vk.errors values(auth.uid(),current_date,a->>'screen',a->>'kind',now(),1)
+ on conflict(owner,day,screen,kind) do update set last_seen=now(),hits=vk.errors.hits+1;
+ return 'true';
+end $$;
+create function vk.doctor(a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare samples int;broken int;bad int;checks jsonb;recover jsonb;latest timestamptz;
+begin
+ perform vk.require_perm('health.read');
+ if a->>'repair'='snapshots' then
+  perform vk.require_perm('health.repair');
+  perform vk.reason(a->>'reason');perform vk.run_maintenance();
+  perform vk.log('doctor.retry_maintenance',null,a->>'reason',null,(select to_jsonb(j) from vk.jobs j where job='scheduled backups and reminders'));
+ end if;
+ select count(*),count(*) filter(where checksum<>encode(sha256(convert_to(payload::text,'UTF8')),'hex')) into samples,broken from (select checksum,payload from vk.snapshots order by id desc limit 200)s;
+ select count(*) into bad from (select i.id,i.subtotal,i.discount,coalesce(sum(case when m.kind='refund' then -m.amount else m.amount end),0) as net from vk.invoices i left join vk.payments m on i.id=m.invoice_id group by i.id order by i.id limit 500) i where net<0 or net>subtotal-discount;
+ select coalesce(jsonb_agg(to_jsonb(x)),'[]') into checks from (select screen,kind,sum(hits) hits,max(last_seen) last_seen from vk.errors where day>=current_date-7 group by screen,kind order by max(last_seen) desc)x;
+ select jsonb_build_object('available',exists(select 1 from pg_extension where extname='pg_cron'),'last_run',(select to_jsonb(j) from vk.jobs j where job='scheduled backups and reminders')) into recover;
+ return jsonb_build_object('snapshot_samples',samples,'invalid_snapshots',broken,'unbalanced_invoices_sample',bad,'errors',checks,'scheduler',recover,
+ 'api_time',clock_timestamp(),'authenticated',vk.session_valid(),'admin_mfa',vk.can('health.read'),
+ 'table_rls',(select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c where c.oid in ('public.diary_backups'::regclass,'public.vk_wedding_diaries'::regclass,'storage.objects'::regclass)));
+end $$;

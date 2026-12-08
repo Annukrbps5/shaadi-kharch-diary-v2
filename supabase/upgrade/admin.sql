@@ -122,6 +122,8 @@ begin
   end if;
  end if;
  case
+ when op='doctor' then out_value=vk.doctor(a);
+ when op='report_error' then out_value=vk.report_error(a);
  when op='security_report' then out_value=vk.security_report();
  when op='review_extras' then out_value=vk.review_extras(a);
  when op in ('correct_wedding','correct_gift','cancel_gift','restore_gift') then out_value=vk.correct_extra(op,a);

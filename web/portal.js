@@ -6,7 +6,7 @@ window.Portal=(()=>{
   const $=s=>document.querySelector(s);
   const pages=new Map();let ctx,current,pane;const admin=document.body.dataset.portal==='admin';
   function feedback(message,error=false){const dest=$('#feedback');dest.textContent=message || '';dest.dataset.error=String(error)}
-  function fail(e){feedback(e.message||String(e),true);if(e.status===401){sessionStorage.removeItem(V.sessionKey);V.login(admin?'admin':'account')}}
+  function fail(e){if(e instanceof TypeError && V.getSession()) V.rpc('report_error',{screen:admin?'admin':'account',kind:'network'}).catch(()=>{});feedback(e.message||String(e),true);if(e.status===401){sessionStorage.removeItem(V.sessionKey);V.login(admin?'admin':'account')}}
   function button(title,fn,cls){const b=el('button',label(title),cls);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){fail(e)}finally{b.disabled=false}};return b}
   const amount=p=>new Intl.NumberFormat(V.lang()==='hi'?'hi-IN':'en-IN',{style:'currency',currency:'INR'}).format(Number(p||0)/100);
   const date=d=>d?new Date(d).toLocaleString(V.lang()==='hi'?'hi-IN':'en-IN'):'—';

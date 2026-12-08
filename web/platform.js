@@ -49,5 +49,7 @@ window.Vivah = (() => {
   }
   function protectedLink(page){if(['admin','account'].includes(page))location.assign(page+'.html')}
   function login(page){sessionStorage.setItem('vivah.return',page);location.replace('index.html')}
+  let errorSent=false;
+  window.addEventListener('error',()=>{if(errorSent||!getSession())return;errorSent=true;rpc('report_error',{screen:document.body?.dataset.portal||'diary',kind:'render'}).catch(()=>{});setTimeout(()=>{errorSent=false},60000)});
   return {ready,api,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
 })();

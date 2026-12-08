@@ -102,6 +102,7 @@ begin
  else
   select * into s from vk.snapshots where id=(a->>'id')::bigint and owner=who and wedding_id=w;
   if not found then raise exception 'Snapshot not found';end if;
+  if s.checksum is distinct from encode(sha256(convert_to(s.payload::text,'UTF8')),'hex') then raise exception 'Snapshot verification failed';end if;
   stamp=vk.change_diary(who,w,s.payload,(a->>'stamp')::timestamptz);
   perform vk.log(op,who,'Owner restored selected snapshot',jsonb_build_object('stamp',a->>'stamp'),jsonb_build_object('snapshot',s.id,'stamp',stamp));
   return jsonb_build_object('stamp',stamp);
