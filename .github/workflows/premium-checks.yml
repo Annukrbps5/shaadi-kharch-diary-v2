@@ -38,3 +38,28 @@ jobs:
           version: 2.75.0
       - name: Start an isolated Supabase stack and exercise the actual HTTP APIs
         run: bash tests/premium/check-supabase.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vivah-isolated-ui
+          path: |
+            ${{ runner.temp }}/vivah-admin-mobile.png
+            ${{ runner.temp }}/vivah-account-desktop.png
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Compile Android and verify packaged portal assets
+        run: |
+          node scripts/configure-cloud.cjs
+          gradle -p android :app:assembleDebug
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          for f in admin.html account.html cloud.js portal.js platform.js workbook.js; do unzip -p "$apk" "assets/$f" | cmp - "web/$f"; done

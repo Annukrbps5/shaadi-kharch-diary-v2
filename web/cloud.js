@@ -303,6 +303,11 @@ function validDiary(data) {
   }
 
   async function syncDiary() {
+    let ctx;
+    try{ctx=await Vivah.rpc('context');}
+    catch(error){if(error.status===401||error.status===403)end();throw error;}
+    if(!session||session.user.id!==ctx.user)return;
+    if(JSON.stringify(window.vkContext)!==JSON.stringify(ctx)){window.vkContext=ctx;Vivah.apply(ctx.settings);window.applyDiarySettings(ctx);$('adminOpen').hidden=!ctx.staff;}
     const resource=endpoint();
     const userId=session.user.id;
     for(let attempt=0;attempt<3;attempt++){

@@ -29,3 +29,6 @@ export VIVAH_LOCAL_TEST=1 VIVAH_TEST_SUPABASE_URL="$API_URL" VIVAH_TEST_PUBLISHA
 cd "$root"
 node scripts/configure-cloud.cjs
 node tests/premium/http-check.cjs
+
+npm install --prefix "$scratch/ui-tests" --no-audit --no-fund --ignore-scripts playwright-core@1.55.0
+NODE_PATH="$scratch/ui-tests/node_modules" node tests/premium/browser-check.cjs
