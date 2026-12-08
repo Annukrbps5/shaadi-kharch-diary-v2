@@ -4,7 +4,7 @@ root=$PWD
 scratch=$(mktemp -d)
 cd "$scratch"
 supabase init >/dev/null
-supabase migration new --help >/dev/null
+sed -i '/^\[auth.mfa.totp\]/,/^\[/ {s/^enroll_enabled = false/enroll_enabled = true/;s/^verify_enabled = false/verify_enabled = true/;}' supabase/config.toml
 mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 supabase migration new premium_platform >/dev/null
