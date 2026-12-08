@@ -225,6 +225,7 @@ function validDiary(data) {
   function end() {
     if($('billDialog')?.open)$('billDialog').close();
     clearAdmin();
+    if(session && ancestor){const local=readDiary(KEY);if(local && JSON.stringify(normalized(local))===JSON.stringify(normalized(ancestor))){localStorage.removeItem(KEY);localStorage.removeItem(KEY+':synced');}}
     window.vkContext=null;
     session = undefined;
     KEY = LEGACY_KEY;

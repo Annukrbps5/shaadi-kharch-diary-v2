@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     const phone = normalizePhone(body?.phone);
     const email = typeof body?.email==="string" ? body.email.trim().toLowerCase() : "";
     const password = body?.password;
-    if ((!phone && (!email || email.length>254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) ||
+    if ((!phone && (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
         (phone && email) || typeof password !== "string" || password.length < 1 || password.length > 128) {
       return reply(origin, { code: "invalid_credentials" }, 400);
     }

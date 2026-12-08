@@ -598,6 +598,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   <label for="lPurpose">लोन किस काम के लिए? *</label><input id="lPurpose" required placeholder="जैसे शादी खर्च, पर्सनल लोन">
   <div class="two"><div><label for="lPrincipal">कुल लोन रकम (₹) *</label><input id="lPrincipal" type="number" min="1" required placeholder="लोन रकम"></div><div><label for="lEmi">हर महीने EMI (₹) *</label><input id="lEmi" type="number" min="1" required placeholder="मासिक EMI"></div></div>
   <div class="two"><div><label for="lStart">लोन मिलने की तारीख</label><input id="lStart" type="date" required></div><div><label for="lFirstDue">पहली EMI की तारीख</label><input id="lFirstDue" type="date" required></div></div>
+  <label for="lBasis" data-hi="EMI का हिसाब" data-en="EMI calculation">EMI का हिसाब</label><select id="lBasis"><option value="manual" data-hi="दर्ज भुगतान मूलधन से घटाएँ" data-en="Apply payments to principal">दर्ज भुगतान मूलधन से घटाएँ</option><option value="reducing" data-hi="घटते मूलधन पर मासिक ब्याज" data-en="Monthly reducing-balance interest">घटते मूलधन पर मासिक ब्याज</option></select>
   <div class="two"><div><label for="lTenure">कुल EMI / अवधि (महीने)</label><input id="lTenure" type="number" min="1" placeholder="जैसे 36"></div><div><label for="lRate">ब्याज दर (% सालाना, वैकल्पिक)</label><input id="lRate" type="number" min="0" step=".01" placeholder="जैसे 12"></div></div>
   <label for="lAccount">लोन अकाउंट के आखिरी 4 अंक (वैकल्पिक)</label><input id="lAccount" maxlength="4" inputmode="numeric" placeholder="सिर्फ आखिरी 4 अंक">
   <label for="lNote">नोट</label><textarea id="lNote" placeholder="कोई जरूरी जानकारी"></textarea>
@@ -1448,8 +1449,9 @@ window.delEntry=id=>{
  openConfirm('रिकॉर्ड हटाएँ?','क्या आप यह एंट्री हमेशा के लिए हटाना चाहते हैं?',()=>{
   const row=db.entries.find(x=>x.id===id);
   if(!row)return;
+  if(db.entries.some(e=>e.settlementOf===row.id)){showToast('इस बिल से जुड़े भुगतान पहले जाँचें।');return;}
   if(row.settlementOf)adjustVendorBalance(row,0);
-  if(row.loanId)adjustEmiPayment(row,0,true);
+  if(row.loanId && adjustEmiPayment(row,0,true)===false)return;
   db.entries=db.entries.filter(x=>x.id!==id);
   persist();
   showToast('रिकॉर्ड हटा दिया गया।');
@@ -1502,7 +1504,7 @@ window.editAmount=id=>{
    x.billImages=existing.concat(uploaded);
    x.billImage=x.billImages[0];
   }
-  if(x.loanId)adjustEmiPayment(x,n,false);
+  if(x.loanId && adjustEmiPayment(x,n,false)===false)return;
   if(!isBorrow)x.walletPayer=$('eePayer').value;
   x.amount=n;
   x.date=$('eeDate').value||x.date;
@@ -1674,12 +1676,29 @@ $('clearBtn').onclick=()=>{
 
 $('lStart').value=today();
 $('lFirstDue').value=today();
-$('loanForm').onsubmit=e=>{e.preventDefault();let principal=Number($('lPrincipal').value),emi=Number($('lEmi').value),tenure=Number($('lTenure').value)||0;if(principal<=0||emi<=0)return;db.loans.push({id:Date.now().toString(),bank:$('lBank').value.trim(),purpose:$('lPurpose').value.trim(),principal,emi,start:$('lStart').value,firstDue:$('lFirstDue').value,nextDue:$('lFirstDue').value,tenure,rate:Number($('lRate').value)||0,account:$('lAccount').value.trim(),note:$('lNote').value.trim(),paidCount:0,paidPrincipal:0,closed:false,remindedFor:''});persist();e.target.reset();$('lStart').value=today();$('lFirstDue').value=today();showToast('लोन सेव हो गया।')};
+$('loanForm').onsubmit=e=>{e.preventDefault();let principal=Number($('lPrincipal').value),emi=Number($('lEmi').value),tenure=Number($('lTenure').value)||0;if(principal<=0||emi<=0)return;db.loans.push({id:newId(),interestModel:$('lBasis').value,bank:$('lBank').value.trim(),purpose:$('lPurpose').value.trim(),principal,emi,start:$('lStart').value,firstDue:$('lFirstDue').value,nextDue:$('lFirstDue').value,tenure,rate:Number($('lRate').value)||0,account:$('lAccount').value.trim(),note:$('lNote').value.trim(),paidCount:0,paidPrincipal:0,closed:false,remindedFor:''});persist();e.target.reset();$('lStart').value=today();$('lFirstDue').value=today();showToast('लोन सेव हो गया।')};
 
+function installmentSplit(outstanding,annualRate,amount){
+ const balance=Math.round(Number(outstanding)*100),payment=Math.round(Number(amount)*100);
+ const interest=Math.round(balance*Number(annualRate||0)/1200);
+ if(!Number.isSafeInteger(payment)||!Number.isSafeInteger(balance)||!Number.isSafeInteger(interest)||payment<=0||payment<interest||payment>balance+interest)return null;
+ return {principal:(payment-interest)/100,interest:interest/100};
+}
 function adjustEmiPayment(entry,newAmount,remove){
  const loan=db.loans.find(row=>row.id===entry.loanId);
  if(!loan)return;
  const payments=db.entries.filter(row=>row.loanId===loan.id && row.type==='repay');
+ if(loan.interestModel==='reducing'){
+   if(payments.some(row=>row.id!==entry.id && row.installmentDue>entry.installmentDue)){showToast('बाद की EMI पहले जाँचें। पहले से चुकाई गई EMI का ब्याज बदल जाएगा।');return false;}
+   const original=Math.round((Number(loan.paidPrincipal||0)-Number(entry.principalPart||0))*100)/100;
+   const split=remove?{principal:0,interest:0}:installmentSplit(Number(loan.principal)-original,loan.rate,newAmount);
+   if(!split){showToast('रकम मासिक ब्याज और बाकी मूलधन के अनुसार भरें।');return false;}
+   loan.paidPrincipal=Math.round((original+split.principal)*100)/100;
+   entry.principalPart=split.principal;entry.interestPart=split.interest;
+   if(loan.closedBy!=='manual'){loan.closed=loan.paidPrincipal>=Number(loan.principal);loan.closedBy=loan.closed?'paid':null;}
+   if(remove){loan.paidCount=Math.max(0,Number(loan.paidCount||0)-1);loan.nextDue=entry.installmentDue;}
+   return true;
+ }
  const recorded=payments.reduce((sum,row)=>sum+Number(row.amount),0);
  const legacy=Math.max(0,Number(loan.paidPrincipal||0)-recorded);
  loan.paidPrincipal=Math.min(Number(loan.principal),Math.max(0,Math.round((legacy+recorded-Number(entry.amount)+newAmount)*100)/100));
@@ -1706,14 +1725,17 @@ window.payEmi=id=>{
   if(!Number.isFinite(amount)||amount<=0){showToast('सही रकम लिखें');return;}
   const walletPayer=$('pePayer').value;
   if(!canPay(walletPayer,amount))return;
+  const split=l.interestModel==='reducing'?installmentSplit(loanOutstanding(l),l.rate,amount):{principal:amount,interest:0};
+  if(!split){showToast('रकम मासिक ब्याज और बाकी मूलधन के अनुसार भरें।');return;}
   l.paidCount=Number(l.paidCount||0)+1;
-  l.paidPrincipal=Math.min(Number(l.principal),Number(l.paidPrincipal||0)+amount);
+  l.paidPrincipal=Math.min(Number(l.principal),Math.round((Number(l.paidPrincipal||0)+split.principal)*100)/100);
   const anchor=l.scheduleAnchor||l.firstDue;
   const current=l.nextDue||l.firstDue;
   const months=(Number(current.slice(0,4))-Number(anchor.slice(0,4)))*12+Number(current.slice(5,7))-Number(anchor.slice(5,7));
   l.nextDue=addMonthsIso(anchor,months+1);
-  db.entries.push({id:newId(),walletPayer,type:'repay',repayType:'principal',personId:null,loanId:l.id,amount,date:dt,installmentDue:current,followingDue:l.nextDue,note:`${l.bank} EMI · ${l.purpose}`,method:'बैंक EMI'});
-  if(l.tenure&&l.paidCount>=l.tenure){l.closed=true;l.closedBy='tenure';}
+  db.entries.push({id:newId(),walletPayer,type:'repay',repayType:'principal',personId:null,loanId:l.id,amount,principalPart:split.principal,interestPart:split.interest,date:dt,installmentDue:current,followingDue:l.nextDue,note:`${l.bank} EMI · ${l.purpose}`,method:'बैंक EMI'});
+  if(l.interestModel==='reducing'){if(loanOutstanding(l)<=0){l.closed=true;l.closedBy='paid';}}
+  else if(l.tenure&&l.paidCount>=l.tenure){l.closed=true;l.closedBy='tenure';}
   closeAppModal();persist();
   showToast('EMI सेव हो गई। अगली तारीख: '+l.nextDue);
  };
