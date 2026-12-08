@@ -32,3 +32,12 @@ node tests/premium/http-check.cjs
 
 npm install --prefix "$scratch/ui-tests" --no-audit --no-fund --ignore-scripts playwright-core@1.55.0
 NODE_PATH="$scratch/ui-tests/node_modules" node tests/premium/browser-check.cjs
+
+export VK_STORAGE_URL="$API_URL" VK_STORAGE_SERVICE_KEY="$SERVICE_ROLE_KEY"
+VK_ARCHIVE_KEY=$(openssl rand -base64 32)
+export VK_ARCHIVE_KEY VK_RECOVERY_BUCKET=vivah-qa-restored-bills
+node -e "fetch(process.env.API_URL+'/storage/v1/bucket',{method:'POST',headers:{apikey:process.env.SERVICE_ROLE_KEY,Authorization:'Bearer '+process.env.SERVICE_ROLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({id:process.env.VK_RECOVERY_BUCKET,name:process.env.VK_RECOVERY_BUCKET,public:false})}).then(r=>{if(!r.ok)process.exitCode=1})"
+node scripts/receipt-archive.cjs backup "$scratch/receipt-archive"
+node scripts/receipt-archive.cjs verify "$scratch/receipt-archive"
+node scripts/receipt-archive.cjs restore "$scratch/receipt-archive"
+node scripts/receipt-archive.cjs restore "$scratch/receipt-archive"

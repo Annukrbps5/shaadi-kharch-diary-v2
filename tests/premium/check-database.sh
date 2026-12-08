@@ -21,6 +21,11 @@ select md5(string_agg(md5(payload::text),',' order by user_id)) from public.diar
 select md5(string_agg(to_jsonb(a)::text,',' order by id)) from vk.audit a;
 select md5(string_agg(to_jsonb(s)::text,',' order by id)) from vk.snapshots s;
 select md5(string_agg(to_jsonb(p)::text,',' order by id)) from vk.payments p;
+select md5(string_agg(to_jsonb(g)::text,',' order by id)) from vk.gifts g;
+select md5(string_agg(to_jsonb(d)::text,',' order by wedding_id)) from public.vk_wedding_diaries d;
+select md5(string_agg(to_jsonb(t)::text,',' order by id)) from vk.tickets t;
+select md5(string_agg(to_jsonb(i)::text,',' order by id)) from vk.invoices i;
+select md5(string_agg(to_jsonb(u)::text,',' order by id)) from auth.users u;
 SQL
 done
 diff "$RUNNER_TEMP/vivah_isolated.check" "$RUNNER_TEMP/vivah_recovery.check"
