@@ -34,8 +34,9 @@ window.Portal=(()=>{
       if(f.type==='number'||f.type==='money'){input.step=f.type==='money'?'0.01':'1';input.min='0'}
       if(f.type==='password')input.autocomplete='new-password';
       if(f.type==='file')input.accept='image/png,image/jpeg,image/webp';
+      if(f.type==='pdf'){input.type='file';input.accept='application/pdf,.pdf';}
       input.name=f.key;input.required=f.required;
-      if(f.value!==null && f.value!==undefined && f.type!=='file')input.value=String(f.value);
+      if(f.value!==null && f.value!==undefined && !['pdf','file'].includes(f.type))input.value=String(f.value);
       lab.append(input);node.append(lab);
     }
     const controls=el('div',undefined,'vk-actions'),action=el('button',label(submit),'primary'),msg=el('small','','vk-feedback');

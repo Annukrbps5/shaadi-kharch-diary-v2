@@ -157,6 +157,11 @@ public final class MainActivity extends Activity {
             } catch (IllegalArgumentException error) { runOnUiThread(() -> toast("Excel फाइल सेव नहीं हुई।")); }
         }
 
+        @JavascriptInterface public void savePdf(String base64) {
+            try { openSave("vivah-document.pdf", "application/pdf", android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); }
+            catch (IllegalArgumentException error) { runOnUiThread(() -> toast("PDF सेव नहीं हुई।")); }
+        }
+
         private void openSave(String name, String type, byte[] contents) {
             runOnUiThread(() -> {
                 if (pendingExport != null) return;

@@ -29,6 +29,15 @@ window.Vivah = (() => {
     return value;
   }
   const rpc=(op,a={},s)=>api('/rest/v1/rpc/vk_api',{op,a},s);
+  async function blob(path,file){
+    await rpc('context');const session=getSession(),headers={apikey:cfg.publishableKey,Authorization:'Bearer '+session.access_token};
+    if(file)headers['Content-Type']='application/pdf';
+    const r=await fetch(cfg.url+path,{method:file?'POST':'GET',headers,body:file,cache:'no-store'});
+    if(file && r.status===400){const err=await r.json().catch(()=>({}));if(err.error==='Duplicate'||err.statusCode==='409'){
+      const old=await blob(path);if(old.size===file.size){const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))).join(',');if(await digest(old)===await digest(file))return}
+    }}
+    if(!r.ok)throw Error(tr('दस्तावेज़ का अनुरोध पूरा नहीं हुआ।','Document request failed.'));if(!file)return r.blob();
+  }
   function connect(s){
     let installation=localStorage.getItem('vivah.installation');
     if(!installation){installation=id();localStorage.setItem('vivah.installation',installation)}
@@ -51,5 +60,5 @@ window.Vivah = (() => {
   function login(page){sessionStorage.setItem('vivah.return',page);location.replace('index.html')}
   let errorSent=false;
   window.addEventListener('error',()=>{if(errorSent||!getSession())return;errorSent=true;rpc('report_error',{screen:document.body?.dataset.portal||'diary',kind:'render'}).catch(()=>{});setTimeout(()=>{errorSent=false},60000)});
-  return {ready,api,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
+  return {ready,api,blob,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
 })();

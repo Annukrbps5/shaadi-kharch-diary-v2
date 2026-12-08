@@ -6,7 +6,8 @@ const {randomBytes,createCipheriv,createDecipheriv,createHash}=require('node:cry
 const key=Buffer.from(process.env.VK_ARCHIVE_KEY||'','base64');
 const base=(process.env.VK_STORAGE_URL||'').replace(/\/$/,'');
 const service=process.env.VK_STORAGE_SERVICE_KEY;
-const source='vivah-expense-bills';
+const source=process.env.VK_SOURCE_BUCKET||'vivah-expense-bills';
+if(!['vivah-expense-bills','vivah-wedding-documents'].includes(source))throw Error('Unknown Vivah attachment bucket');
 const archive=path.resolve(process.argv[3]||'');
 const seal=(label,bytes)=>{
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);cipher.setAAD(Buffer.from(label));

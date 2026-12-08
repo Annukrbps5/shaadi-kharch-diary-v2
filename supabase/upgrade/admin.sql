@@ -122,6 +122,7 @@ begin
   end if;
  end if;
  case
+ when op in ('vendors','save_vendor','documents','attach_document') then out_value=vk.directory(op,a);
  when op='doctor' then out_value=vk.doctor(a);
  when op='report_error' then out_value=vk.report_error(a);
  when op='security_report' then out_value=vk.security_report();
@@ -154,5 +155,5 @@ revoke all on all functions in schema vk from public,anon,authenticated;
 revoke all on all tables in schema vk from public,anon,authenticated;
 revoke all on all sequences in schema vk from public,anon,authenticated;
 revoke all on function public.vk_api(text,jsonb) from public,anon,authenticated;
-grant execute on function public.vk_api(text,jsonb),vk.gateway(text,jsonb),vk.legacy_console(text,uuid,text,integer,timestamptz),vk.active() to authenticated;
+grant execute on function public.vk_api(text,jsonb),vk.gateway(text,jsonb),vk.legacy_console(text,uuid,text,integer,timestamptz),vk.active(),vk.document_access(text) to authenticated;
 grant execute on function vk.public_settings() to anon,authenticated;

@@ -68,14 +68,14 @@ create trigger vivah_registration before insert on auth.users for each row execu
 create function vk.guard_object() returns trigger language plpgsql security definer set search_path='' as $$
 declare who uuid;cap bigint;used bigint;added bigint;
 begin
- if new.bucket_id<>'vivah-expense-bills' then return new;end if;
+ if new.bucket_id not in ('vivah-expense-bills','vivah-wedding-documents') then return new;end if;
  who=split_part(new.name,'/',1)::uuid;
  if not vk.allowed(who,'attachments') then raise insufficient_privilege;end if;
  cap=(vk.rules(who)->>'storage_mb')::bigint*1048576;
  if cap is null then return new;end if;
  perform pg_advisory_xact_lock(hashtextextended(who::text,61));
  added=coalesce((new.metadata->>'size')::bigint,0);
- select coalesce(sum((o.metadata->>'size')::bigint),0) into used from storage.objects o where o.bucket_id=new.bucket_id and o.name like who::text||'/%' and o.id<>new.id;
+ select coalesce(sum((o.metadata->>'size')::bigint),0) into used from storage.objects o where o.bucket_id in ('vivah-expense-bills','vivah-wedding-documents') and o.name like who::text||'/%' and o.id<>new.id;
  if used+added>cap then raise exception 'Receipt storage limit reached';end if;return new;
 end $$;
 create trigger vivah_bill_limit before insert or update of metadata,name on storage.objects for each row execute function vk.guard_object();
@@ -212,4 +212,41 @@ begin
  return jsonb_build_object('snapshot_samples',samples,'invalid_snapshots',broken,'unbalanced_invoices_sample',bad,'errors',checks,'scheduler',recover,
  'api_time',clock_timestamp(),'authenticated',vk.session_valid(),'admin_mfa',vk.can('health.read'),
  'table_rls',(select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c where c.oid in ('public.diary_backups'::regclass,'public.vk_wedding_diaries'::regclass,'storage.objects'::regclass)));
+end $$;
+
+create table vk.vendors(id uuid primary key,owner uuid not null references auth.users on delete cascade,wedding_id uuid not null,name text not null check(length(trim(name)) between 1 and 100),
+ phone text not null default '' check(length(phone)<=32),notes text not null default '' check(length(notes)<=1500),unique(owner,wedding_id,name));
+create index vk_vendors_owner on vk.vendors(owner,wedding_id);
+create table vk.documents(id uuid primary key,owner uuid not null references auth.users on delete cascade,wedding_id uuid not null,title text not null check(length(trim(title)) between 1 and 160),
+ object_name text not null unique,entry_id text,created_at timestamptz default now());
+create index vk_documents_owner on vk.documents(owner,wedding_id);
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('vivah-wedding-documents','vivah-wedding-documents',false,10485760,array['application/pdf']);
+create function vk.document_access(object_name text) returns boolean language sql stable security definer set search_path='' as $$
+ select vk.active() and vk.allowed(auth.uid(),'attachments') and split_part(object_name,'/',1)=auth.uid()::text
+ and exists(select 1 from (select auth.uid() id union all select w.id from vk.weddings w where w.owner=auth.uid()) t where t.id::text=split_part(object_name,'/',2))
+$$;
+create policy vk_document_read on storage.objects for select to authenticated using(bucket_id='vivah-wedding-documents' and vk.document_access(name));
+create policy vk_document_add on storage.objects for insert to authenticated with check(bucket_id='vivah-wedding-documents' and vk.document_access(name) and name ~ '^[a-f0-9-]{36}/[a-f0-9-]{36}/[a-f0-9-]{36}[.]pdf$');
+create function vk.directory(op text,a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare who uuid=auth.uid();w uuid=coalesce((a->>'wedding')::uuid,who);r jsonb;data jsonb;target_name text;
+begin
+ if not vk.owns_wedding(who,w) then raise insufficient_privilege;end if;
+ if op in ('vendors','save_vendor') then
+  perform vk.own_module('expense');select d.payload into data from vk.diary(who,w)d;
+  if op='save_vendor' then
+   insert into vk.vendors as x(id,owner,wedding_id,name,phone,notes) values((a->>'id')::uuid,who,w,trim(a->>'name'),coalesce(a->>'phone',''),coalesce(a->>'notes',''))
+   on conflict(id) do update set phone=excluded.phone,notes=excluded.notes where x.owner=who and x.wedding_id=w and x.name=excluded.name returning to_jsonb(x) into strict r;return r;
+  end if;
+  with expenses as (select e->>'payee' name,sum((e->>'amount')::numeric) paid,sum(coalesce((e->>'pendingAmount')::numeric,0)) due from jsonb_array_elements(coalesce(data->'entries','[]')) e
+   where e->>'type'='expense' and length(trim(coalesce(e->>'payee','')))>0 group by 1),vendors as (select * from vk.vendors where owner=who and wedding_id=w)
+  select coalesce(jsonb_agg(to_jsonb(s) order by due desc,name),'[]') into r from (select coalesce(v.name,e.name) name,v.id,v.phone,v.notes,coalesce(e.paid,0) paid,coalesce(e.due,0) due from vendors v full join expenses e using(name))s;
+ elsif op='documents' then
+  perform vk.own_module('attachments');select coalesce(jsonb_agg(to_jsonb(t)),'[]') into r from (select id,title,object_name,entry_id,created_at from vk.documents where owner=who and wedding_id=w order by created_at desc limit 100 offset greatest(0,coalesce((a->>'offset')::int,0)))t;
+ else
+  perform vk.own_module('attachments');target_name=who::text||'/'||w::text||'/'||(a->>'id')::uuid::text||'.pdf';
+  if not exists(select 1 from storage.objects where bucket_id='vivah-wedding-documents' and name=target_name) then raise exception 'Upload the document first';end if;
+  if nullif(a->>'entry_id','') is not null then select d.payload into data from vk.diary(who,w)d;
+   if not exists(select 1 from jsonb_array_elements(coalesce(data->'entries','[]')) e where e->>'id'=a->>'entry_id') then raise exception 'Unknown ledger entry';end if;end if;
+  insert into vk.documents as x(id,owner,wedding_id,title,object_name,entry_id) values((a->>'id')::uuid,who,w,a->>'title',target_name,nullif(a->>'entry_id','')) returning to_jsonb(x) into r;
+ end if;return r;
 end $$;

@@ -18,6 +18,30 @@
    async function load(){const gifts=await api('gifts',{wedding:w,offset});if(offset===0)empty(list,gifts);for(const g of gifts)row(list,g.guest+' · '+amount(g.amount),[label(g.direction==='given'?'दिया|Given':'मिला|Received'),g.event_date,g.item].filter(Boolean).join(' · '));offset+=gifts.length;more.hidden=gifts.length<100}
    await load();api('track',{feature:'shagun'}).catch(()=>{});
  },()=>P.allowed('shagun'));
+ section('vendors','दुकानदार और भुगतान|Vendors & payments',async root=>{
+   const w=wedding(),items=await api('vendors',{wedding:w});
+   const fields=v=>[field('name','दुकानदार का नाम|Vendor name','text',v.name||''),optional('phone','मोबाइल|Mobile','tel',v.phone||''),optional('notes','नोट|Notes','textarea',v.notes||'')];
+   const save=v=>async(a,key)=>{await write('save_vendor',{...a,id:v.id||key,wedding:w},key);await refresh()};
+   form(root,'दुकानदार जोड़ें|Add vendor',fields({}),save({}));empty(root,items);
+   for(const v of items){const box=card(root,v.name);row(box,label('चुकाया|Paid'),amount(Math.round(v.paid*100)));row(box,label('बाकी|Outstanding'),amount(Math.round(v.due*100)));if(v.phone||v.notes)text(box,[v.phone,v.notes].filter(Boolean).join(' · '));
+     const f=form(box,'संपर्क बदलें|Edit contact',fields(v),save(v));f.elements.name.readOnly=true;}
+ },()=>P.allowed('expense'));
+ section('documents','दस्तावेज़|Documents',async root=>{
+   const w=wedding();const info=card(root,'PDF दस्तावेज़|PDF documents');text(info,label('इस शादी के अनुबंध, कोटेशन और PDF बिल (10 MB तक)।|Wedding contracts, quotations and PDF receipts, up to 10 MB each.'));
+   form(info,null,[field('title','दस्तावेज़ का नाम|Document title'),field('file','PDF चुनें|Choose PDF','pdf')],async(a,key)=>{
+     const file=a.file;if(!file.size||file.size>10485760||!(await file.slice(0,5).text()).startsWith('%PDF-'))throw Error(label('सही PDF चुनें (अधिकतम 10 MB)।|Choose a PDF up to 10 MB.'));
+     const name=user()+'/'+w+'/'+key+'.pdf';await V.blob('/storage/v1/object/vivah-wedding-documents/'+name,file);
+     await write('attach_document',{wedding:w,id:key,title:a.title},key);await refresh();
+   },'दस्तावेज़ सेव करें|Save document');
+   let offset=0;const more=button('और देखें|Load more',load);root.append(more);
+   async function load(){const docs=await api('documents',{wedding:w,offset});if(!offset)empty(root,docs);
+     for(const d of docs)row(root,d.title,date(d.created_at),button('PDF डाउनलोड करें|Download PDF',async()=>{
+       const content=await V.blob('/storage/v1/object/vivah-wedding-documents/'+d.object_name);
+       if(window.DiaryAndroid){const reader=new FileReader();reader.onload=()=>DiaryAndroid.savePdf(String(reader.result).split(',')[1]);reader.readAsDataURL(content);return}
+       const a=P.el('a'),url=URL.createObjectURL(content);a.href=url;a.download=d.title+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+     }));offset+=docs.length;more.hidden=docs.length<100}
+   await load();
+ },()=>P.allowed('attachments'));
  section('billing','प्लान और बिल|Plans & invoices',async root=>{
    const [s,plans]=await Promise.all([api('subscription'),api('plans')]);const box=card(root,'मेरा प्लान|My plan');row(box,s.effective,s.valid_until?label('वैधता|Valid until')+' '+date(s.valid_until):'');
    for(const p of plans)row(box,p.name,amount(p.price_paise)+(p.days?' · '+p.days+' '+label('दिन|days'):''));
