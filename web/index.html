@@ -358,7 +358,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 }
 @media print{.nav,.btn,.toolbar,.actions,.header-actions,.modal-backdrop,.toast,.budget-btn,.chip-bar,.empty-box button{display:none!important}body{padding:0;background:white}.panel,.budget-card{break-inside:avoid;box-shadow:none}header{box-shadow:none}}
 @media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.modal-backdrop{align-items:center}.cust-actions{grid-template-columns:repeat(4,1fr)}}
-</style><link rel="stylesheet" href="pro.css">
+</style><link rel="stylesheet" href="pro.css"><link rel="stylesheet" href="premium.css">
 </head>
 <body class="diary-locked">
 <section id="accountGate" class="account-gate" aria-labelledby="accountTitle">
@@ -411,10 +411,10 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
   </div>
   <div class="brandcopy"><h1>Vivah Khata</h1><p id="diaryGreeting">आपकी शादी का हिसाब</p></div>
   <div class="header-actions">
-   <button type="button" class="private-tag" onclick="go('records')" title="Manage Settings">Manage Settings</button>
+   <button type="button" class="private-tag" onclick="go('records')" title="Settings" data-hi="सेटिंग" data-en="Settings">सेटिंग</button>
   </div>
  </div>
- <div class="sync-header"><button type="button" id="adminOpen" class="private-tag" hidden>एडमिन पैनल</button>
+ <div class="sync-header"><button type="button" id="accountCenter" class="private-tag" onclick="Vivah.protectedLink('account')" data-hi="मेरी शादी" data-en="My wedding">मेरी शादी</button><button type="button" id="adminOpen" class="private-tag" hidden>एडमिन पैनल</button>
   <button type="button" class="private-tag" id="diaryRefresh">↻ रिफ्रेश</button>
   <small id="diaryRefreshStatus" role="status"></small>
  </div>
@@ -654,7 +654,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  </div>
  </section>
  <section class="panel"><h2><span class="h2-left">🛡️ बैकअप और डेटा</span></h2><div class="toolbar">
-  <button id="csvBtn">CSV / Excel रिपोर्ट</button><button id="backupBtn">बैकअप डाउनलोड</button><button id="restoreBtn">बैकअप वापस लाएँ</button><button id="printBtn">प्रिंट रिपोर्ट</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
+  <button id="csvBtn">CSV रिपोर्ट</button><button id="xlsxBtn" type="button">Excel (.xlsx)</button><button id="backupBtn">बैकअप डाउनलोड</button><button id="restoreBtn">बैकअप वापस लाएँ</button><button id="printBtn">प्रिंट रिपोर्ट</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
  </div><p class="note">इसी अकाउंट से दूसरे डिवाइस पर लॉग इन करके सिंक किया हुआ हिसाब खोलें। पूरी डायरी की एक कॉपी के लिए बैकअप डाउनलोड करें।</p>
  <hr><button class="btn secondary" id="clearBtn">सारा डेटा मिटाएँ</button></section>
 </section>
@@ -1523,6 +1523,8 @@ window.editAmount=id=>{
 };
 
 function go(page){
+ if(window.vkContext && !Vivah.allow(window.vkContext,page==='records'?'reports':page)){showToast(Vivah.tr('इस सुविधा की पहुँच बंद है।','This feature is restricted.'));return;}
+ if(window.vkContext && ['overview','borrow','expense','loan','repay','records','wallet'].includes(page)) Vivah.rpc('track',{feature:page}).catch(()=>{});
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===page));
  document.querySelectorAll('.nav button').forEach(b=>{
   b.classList.toggle('active',b.dataset.page===page);
@@ -1644,13 +1646,15 @@ $('restoreFile').onchange=async e=>{
  }catch(x){showToast('बैकअप फाइल सही नहीं है।')}
  e.target.value='';
 };
-function exportEntries(entries,includeLoans){
+function exportEntries(entries,includeLoans,format){
+ if(window.vkContext&&!Vivah.allow(window.vkContext,"exports"))return;
  let rows=[['तारीख','प्रकार','नाम','मोबाइल','रकम','ब्याज दर (% माह)','ऑटो ब्याज (₹)','कैटेगरी','किसको दिया','बाकी रकम','तरीका','नोट','उधार के पैसे किसके पास हैं'],...entries.map(x=>{
   let p=db.people.find(p=>p.id===x.personId)||{};
   let ii=calcEntryInterest(x);
   return[x.date,x.loanId?'बैंक EMI':typeName(x.type,x.repayType),p.name||'',p.phone||'',x.amount,ii.rate||'',ii.total||'',x.category||'',x.payee||'',x.pendingAmount||'',x.method||'',x.note||'',x.type==='borrow'?x.cashHolder||'दर्ज नहीं':''];
  })];
  if(includeLoans)db.loans.forEach(l=>rows.push(['लोन: '+l.start,'लोन',l.bank,'',l.principal,'','','EMI '+l.emi,'अगली EMI '+nextEmiDate(l),'','','अवधि '+l.tenure+' महीने','']));
+ if(format==="xlsx"){window.VivahWorkbook.save(rows);return;}
  let csv=rows.map(r=>r.map(v=>{
   let cell=String(v??'');
   if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(cell))cell="'"+cell;
@@ -1658,6 +1662,7 @@ function exportEntries(entries,includeLoans){
  }).join(',')).join('\n');
  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),includeLoans?'shaadi-hisaab-report.csv':'shaadi-filtered-report.csv');
 }
+$('xlsxBtn').onclick=()=>exportEntries(db.entries,true,'xlsx');
 $('csvBtn').onclick=()=>exportEntries(db.entries,true);
 $('filteredCsv').onclick=()=>exportEntries(filteredEntries(),false);
 $('printBtn').onclick=()=>window.DiaryAndroid ? window.DiaryAndroid.printReport() : window.print();
@@ -1848,5 +1853,8 @@ $('walletForm').onsubmit=e=>{
 renderQuickCatChips();render();checkEmiReminders();setInterval(checkEmiReminders,60*60*1000);
 </script>
 <script src="cloud-config.js"></script>
+<script src="platform.js"></script>
+<script src="diary-preferences.js"></script>
+<script src="workbook.js"></script>
 <script src="cloud.js"></script>
 </body></html>

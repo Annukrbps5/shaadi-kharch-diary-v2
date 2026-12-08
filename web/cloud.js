@@ -55,8 +55,7 @@ function validDiary(data) {
   const sessionKey = 'shaadiDiarySession_v1';
   let signup = false;
   let email = false;
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg?.url) ||
-      !/^sb_publishable_[a-z0-9_-]+$/i.test(cfg?.publishableKey)) {
+  if (!window.Vivah.ready) {
     feedback.textContent = 'लॉग इन सेवा अभी उपलब्ध नहीं है।';
     submit.disabled = true;
     return;
@@ -189,18 +188,29 @@ function validDiary(data) {
       }
     }catch{if(generation===adminGeneration)adminOutput.textContent='एडमिन डेटा नहीं खुला। अनुमति और कनेक्शन जाँचें।';}
   }
-  $('adminOpen').onclick=()=>{go('adminView');adminLoad();};
+  $('adminOpen').onclick=()=>Vivah.protectedLink('admin');
   $('adminFilter').onchange=()=>{adminPage=0;adminLoad();};
   $('adminSearch').onsubmit=event=>{event.preventDefault();adminPage=0;adminLoad();};
 
-  function start(account) {
+  let weddingId;
+  function endpoint(){return weddingId===session.user.id?'/rest/v1/diary_backups':'/rest/v1/vk_wedding_diaries';}
+  function scope(){return 'user_id=eq.'+encodeURIComponent(session.user.id)+(weddingId===session.user.id?'':'&wedding_id=eq.'+encodeURIComponent(weddingId));}
+  async function start(account) {
     if (!account?.access_token || !account.user?.id) throw new Error('लॉग इन पूरा नहीं हुआ।');
-    session = account;
-    clearAdmin();
-    const adminCheck=adminGeneration;
-    adminRpc("access").then(value=>{if(adminCheck===adminGeneration) $( "adminOpen" ).hidden=value!==true;}).catch(()=>{});
-    try { sessionStorage.setItem(sessionKey,JSON.stringify(account)); } catch {}
-    KEY = LEGACY_KEY+':'+account.user.id;
+    let ctx;
+    try { ctx=await Vivah.connect(account); }
+    catch(error){end();throw error;}
+    weddingId=Vivah.activeWedding(account.user.id);
+    if(weddingId!==account.user.id){
+      const profiles=await Vivah.rpc('weddings',{},account);
+      if(!profiles.some(p=>p.id===weddingId))weddingId=account.user.id;
+    }
+    session=account;window.vkContext=ctx;
+    clearAdmin();$('adminOpen').hidden=!ctx.staff;
+    Vivah.saveSession(account);Vivah.apply(ctx.settings);window.applyDiarySettings(ctx);
+    const next=sessionStorage.getItem('vivah.return');
+    if(['admin','account'].includes(next)){sessionStorage.removeItem('vivah.return');Vivah.protectedLink(next);return;}
+    KEY=LEGACY_KEY+':'+account.user.id+(weddingId===account.user.id?'':':wedding:'+weddingId);
     const local = readDiary(KEY);
     ancestor = local ? readDiary(KEY+':synced') : null;
     db = local || emptyDiary();
@@ -215,6 +225,7 @@ function validDiary(data) {
   function end() {
     if($('billDialog')?.open)$('billDialog').close();
     clearAdmin();
+    window.vkContext=null;
     session = undefined;
     KEY = LEGACY_KEY;
     clearTimeout(syncTimer);
@@ -276,6 +287,10 @@ function validDiary(data) {
       merged[field]=[...new Set([...a.keys(),...b.keys(),...c.keys()])].sort()
         .map(id=>pick(a.get(id),b.get(id),c.get(id))).filter(Boolean);
     }
+    for(const key of new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(previous)])){
+      if(['people','entries','loans','walletMoves','budget'].includes(key))continue;
+      const value=pick(local[key],remote[key],previous[key]);if(value!==undefined)merged[key]=value;
+    }
     const moves=pick(local.walletMoves||[],remote.walletMoves||[],previous.walletMoves||[]);
     if(moves.length)merged.walletMoves=moves;
     merged.budget=pick(Number(local.budget),Number(remote.budget),Number(previous.budget));
@@ -288,10 +303,10 @@ function validDiary(data) {
   }
 
   async function syncDiary() {
-    const endpoint='/rest/v1/diary_backups';
+    const resource=endpoint();
     const userId=session.user.id;
     for(let attempt=0;attempt<3;attempt++){
-      const [row]=await request(endpoint+'?select=payload,saved_at&limit=1');
+      const [row]=await request(resource+'?select=payload,saved_at&'+scope()+'&limit=1');
       if(row&&!validDiary(row.payload))throw new Error('क्लाउड डेटा पढ़ा नहीं जा सका। इस डिवाइस का हिसाब सुरक्षित है।');
       const remote=normalized(row?.payload);
       const original=JSON.parse(JSON.stringify(normalized(db)));
@@ -300,10 +315,10 @@ function validDiary(data) {
         const savedAt=new Date(Math.max(Date.now(),row?Date.parse(row.saved_at)+1:0)).toISOString();
         const payload={payload:merged,saved_at:savedAt};
         const updated=await request(row
-          ? endpoint+'?user_id=eq.'+encodeURIComponent(userId)+'&saved_at=eq.'+encodeURIComponent(row.saved_at)
-          : endpoint+'?on_conflict=user_id',{
+          ? resource+'?'+scope()+'&saved_at=eq.'+encodeURIComponent(row.saved_at)
+          : resource+'?on_conflict='+(weddingId===userId?'user_id':'wedding_id'),{
           method:row?'PATCH':'POST',
-          payload:row?payload:{user_id:userId,...payload},
+          payload:row?payload:{user_id:userId,...(weddingId===userId?{}:{wedding_id:weddingId}),...payload},
           prefer:row?'return=representation':'resolution=ignore-duplicates,return=representation'
         });
         if(!updated?.length)continue;
@@ -351,6 +366,8 @@ function validDiary(data) {
       }
       const error=await response.json().catch(()=>({}));
       const code=error.error_code || error.code;
+      if(code==='42501' && session){try{await Vivah.rpc('context');}catch(check){if(check.status===401||check.status===403)end();}throw Error(Vivah.tr('इस खाते को यह काम करने की अनुमति नहीं है।','This account cannot perform that action.'));}
+      if(code==='P0001' && error.message)throw Error(error.message);
       const messages={
         invalid_credentials:'मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।',
         email_not_confirmed:'यह पुराना अकाउंट सक्रिय नहीं है।',
@@ -458,17 +475,17 @@ function validDiary(data) {
         // Keep mobile signup OTP-free through the existing internal email alias.
         const account=await request('/auth/v1/signup',{method:'POST',payload:{email:legacyEmail,password:password.value,data:{full_name:name}}});
         if(!account.access_token) throw new Error('अकाउंट सक्रिय नहीं हुआ। Supabase में email/phone confirmation बंद होना चाहिए।');
-        start(account);
+        await start(account);
       }else{
         if(email){
-          start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
+          await start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
         }else{
           try {
-            start(await request('/functions/v1/vivah-mobile-login',{method:'POST',payload:{phone:phoneNumber,password:password.value}}));
+            await start(await request('/functions/v1/vivah-mobile-login',{method:'POST',payload:{phone:phoneNumber,password:password.value}}));
           } catch (error) {
             // Backward compatibility for mobile accounts created before phone linking.
             if(error.message!=='मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।') throw error;
-            start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
+            await start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
           }
         }
       }
@@ -484,7 +501,7 @@ function validDiary(data) {
   $('passwordReveal').onclick=()=>revealPassword(password.type==='password');
   refreshButton.onclick=$('cloudSave').onclick=()=>scheduleSync(0,true);
   document.getElementById('cloudLoad').onclick = () => run(async () => {
-    const [backup] = await request('/rest/v1/diary_backups?select=payload,saved_at&limit=1');
+    const [backup] = await request(endpoint()+'?select=payload,saved_at&'+scope()+'&limit=1');
     if (!backup) return 'इस खाते में अभी कोई क्लाउड बैकअप नहीं है।';
     if (!validDiary(backup.payload)) throw new Error('क्लाउड बैकअप का फ़ॉर्मेट सही नहीं है।');
     const stamp = new Date(backup.saved_at).toLocaleString('hi-IN');
@@ -506,6 +523,7 @@ function validDiary(data) {
     });
   };
   setMode(false,false);
+  Vivah.api('/rest/v1/rpc/vk_public_settings',{},null).then(settings=>{window.vkPublic=settings;Vivah.apply(settings);$('accountToggle').hidden=settings.registration===false;}).catch(()=>{});
   window.scheduleDiarySync=scheduleSync;
   window.addEventListener('online',()=>scheduleSync(0));
   window.addEventListener('focus',()=>scheduleSync(0));
@@ -514,10 +532,9 @@ function validDiary(data) {
   let cached;
   try { cached=JSON.parse(sessionStorage.getItem(sessionKey)||'null'); } catch {}
   if(cached?.access_token && cached.user?.id && Number(cached.expires_at)*1000>Date.now()+30000) {
-    start(cached);
-    show();
+    run(()=>start(cached));
   } else if(cached?.refresh_token) run(async () => {
-    try { start(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',payload:{refresh_token:cached.refresh_token}})); }
+    try { await start(await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',payload:{refresh_token:cached.refresh_token}})); }
     catch(error) {
       if(error instanceof TypeError) return 'इंटरनेट मिलने पर डायरी फिर खोलें या लॉग इन करें।';
       end();

@@ -1,0 +1,53 @@
+'use strict';
+window.Vivah = (() => {
+  const cfg=window.DIARY_CLOUD || {};
+  const local=cfg.local===true && /^http:\/\/127\.0\.0\.1:\d+$/.test(cfg.url);
+  const ready=(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url) || local) &&
+    (/^sb_publishable_[a-z0-9_-]+$/i.test(cfg.publishableKey) || local && /^eyJ/.test(cfg.publishableKey));
+  const sessionKey='shaadiDiarySession_v1';
+  const getSession=()=>JSON.parse(sessionStorage.getItem(sessionKey)||'null');
+  const saveSession=s=>sessionStorage.setItem(sessionKey,JSON.stringify(s));
+  const lang=()=>localStorage.getItem('vivah.language')==='en'?'en':'hi';
+  const tr=(hi,en)=>lang()==='en'?en:hi;
+  const id=()=>crypto.randomUUID();
+  let refresh;
+  async function api(path,body,session=getSession(),method=body===undefined?'GET':'POST'){
+    if(!ready)throw Error(tr('इस टेस्ट साइट का डेटाबेस अभी जुड़ा नहीं है।','A test database has not been connected.'));
+    if(session?.refresh_token && Number(session.expires_at)*1000<Date.now()+30000 && !path.includes('grant_type=refresh_token')){
+      refresh ||= api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},null).then(s=>{saveSession(s);return s}).finally(()=>{refresh=null});
+      session=await refresh;
+    }
+    const headers={apikey:cfg.publishableKey};
+    if(session)headers.Authorization='Bearer '+session.access_token;
+    if(body!==undefined)headers['Content-Type']='application/json';
+    const response=await fetch(cfg.url+path,{method,headers,cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)});
+    const value=await response.json().catch(()=>null);
+    if(!response.ok){
+      const error=Error(value?.message || value?.msg || value?.error_description || tr('अनुरोध पूरा नहीं हुआ।','Request failed.'));
+      error.status=response.status; error.code=value?.code; throw error;
+    }
+    return value;
+  }
+  const rpc=(op,a={},s)=>api('/rest/v1/rpc/vk_api',{op,a},s);
+  function connect(s){
+    let installation=localStorage.getItem('vivah.installation');
+    if(!installation){installation=id();localStorage.setItem('vivah.installation',installation)}
+    const label=window.DiaryAndroid?'Android app':navigator.userAgentData?.platform || navigator.platform || 'Web browser';
+    return rpc('connect',{installation,label},s);
+  }
+  function activeWedding(user){return sessionStorage.getItem('vivah.wedding.'+user)||user}
+  function wedding(user,w){sessionStorage.setItem('vivah.wedding.'+user,w)}
+  function allow(ctx,key){return ctx?.settings?.modules?.[key]!==false && ctx?.rules?.[key]!==false}
+  function apply(settings={}){
+    const mode=localStorage.getItem('vivah.theme') || settings.defaultTheme || 'system';
+    const dark= mode==='dark'||(mode==='system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.lang=lang();
+    if(/^#[a-f0-9]{6}$/i.test(settings.accent||''))document.documentElement.style.setProperty('--vk-accent',settings.accent);
+    if(settings.brand){for(const e of document.querySelectorAll('[data-brand],.brandcopy h1,.wedding-cover h1'))e.textContent=settings.brand}
+    if(/^data:image\/(png|jpeg|webp);base64,/i.test(settings.logo||''))for(const e of document.querySelectorAll('[data-logo],.brandmark img'))e.src=settings.logo;
+    for(const e of document.querySelectorAll('[data-hi][data-en]'))e.textContent=tr(e.dataset.hi,e.dataset.en);
+  }
+  function protectedLink(page){if(['admin','account'].includes(page))location.assign(page+'.html')}
+  function login(page){sessionStorage.setItem('vivah.return',page);location.replace('index.html')}
+  return {ready,api,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
+})();

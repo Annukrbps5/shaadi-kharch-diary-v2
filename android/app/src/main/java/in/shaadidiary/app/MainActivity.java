@@ -27,17 +27,29 @@ import java.util.Map;
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
-    private static final Map<String, String> ASSETS = Map.of(
-        "/index.html", "text/html", "/pro.css", "text/css",
-        "/cloud.js", "application/javascript", "/cloud-config.js", "application/javascript",
-        "/wedding-diary.webp", "image/webp", "/vivah-logo.png", "image/png"
+    private static final Map<String, String> ASSETS = Map.ofEntries(
+        Map.entry("/index.html", "text/html"),
+        Map.entry("/account.html", "text/html"),
+        Map.entry("/admin.html", "text/html"),
+        Map.entry("/pro.css", "text/css"),
+        Map.entry("/premium.css", "text/css"),
+        Map.entry("/wedding-diary.webp", "image/webp"),
+        Map.entry("/vivah-logo.png", "image/png"),
+        Map.entry("/cloud.js", "application/javascript"),
+        Map.entry("/cloud-config.js", "application/javascript"),
+        Map.entry("/platform.js", "application/javascript"),
+        Map.entry("/portal.js", "application/javascript"),
+        Map.entry("/account.js", "application/javascript"),
+        Map.entry("/admin.js", "application/javascript"),
+        Map.entry("/diary-preferences.js", "application/javascript"),
+        Map.entry("/workbook.js", "application/javascript")
     );
     private static final int OPEN = 10;
     private static final int SAVE = 11;
     private static final int NOTIFY = 12;
     private WebView web;
     private ValueCallback<Uri[]> filePicker;
-    private String pendingExport;
+    private byte[] pendingExport;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -57,7 +69,7 @@ public final class MainActivity extends Activity {
                 try {
                     if (file != null && ASSETS.containsKey(file)) {
                         return new WebResourceResponse(ASSETS.get(file), (file.endsWith(".webp") || file.endsWith(".png")) ? null : "UTF-8", 200, "OK",
-                            Map.of("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'"),
+                            Map.of("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'"),
                             getAssets().open(file.substring(1)));
                     }
                 } catch (IOException ignored) {}
@@ -66,7 +78,8 @@ public final class MainActivity extends Activity {
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (HOME.equals(uri.toString())) return false;
+                if (request.isForMainFrame() && "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) &&
+                    uri.getPort() == -1 && "text/html".equals(ASSETS.get(uri.getPath()))) return false;
                 if (request.isForMainFrame() && "https".equals(uri.getScheme()) && "wa.me".equals(uri.getHost())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                     catch (android.content.ActivityNotFoundException ignored) { toast("WhatsApp लिंक नहीं खुला।"); }
@@ -116,12 +129,12 @@ public final class MainActivity extends Activity {
             filePicker = null;
         }
         if (request == SAVE) {
-            String content = pendingExport;
+            byte[] content = pendingExport;
             pendingExport = null;
             if (result != RESULT_OK || data == null || content == null) return;
             try (OutputStream stream = getContentResolver().openOutputStream(data.getData(), "wt")) {
                 if (stream == null) throw new IOException("No output stream");
-                stream.write(content.getBytes(StandardCharsets.UTF_8));
+                stream.write(content);
                 toast("फाइल सेव हो गई।");
             } catch (IOException | SecurityException error) {
                 toast("फाइल सेव नहीं हुई।");
@@ -134,6 +147,17 @@ public final class MainActivity extends Activity {
     public final class DiaryBridge {
         @JavascriptInterface public void saveDocument(String name, String type, String contents) {
             if (!name.matches("shaadi-[a-z-]+\\.(csv|json)") || !type.matches("text/csv|application/json")) return;
+            openSave(name, type, contents.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface public void saveWorkbook(String base64) {
+            try {
+                openSave("shaadi-wedding-ledger.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+            } catch (IllegalArgumentException error) { runOnUiThread(() -> toast("Excel फाइल सेव नहीं हुई।")); }
+        }
+
+        private void openSave(String name, String type, byte[] contents) {
             runOnUiThread(() -> {
                 if (pendingExport != null) return;
                 pendingExport = contents;
