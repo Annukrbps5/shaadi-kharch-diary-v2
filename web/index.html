@@ -656,7 +656,7 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  </div>
  </section>
  <section class="panel"><h2><span class="h2-left">🛡️ बैकअप और डेटा</span></h2><div class="toolbar">
-  <button id="csvBtn">CSV रिपोर्ट</button><button id="xlsxBtn" type="button">Excel (.xlsx)</button><button id="backupBtn">बैकअप डाउनलोड</button><button id="restoreBtn">बैकअप वापस लाएँ</button><button id="printBtn">प्रिंट रिपोर्ट</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
+  <button id="csvBtn">CSV रिपोर्ट</button><button id="xlsxBtn" type="button">Excel (.xlsx)</button><button id="shareReport" data-hi="रिपोर्ट सारांश साझा करें" data-en="Share report summary">रिपोर्ट सारांश साझा करें</button><button id="backupBtn">बैकअप डाउनलोड</button><button id="restoreBtn">बैकअप वापस लाएँ</button><button id="printBtn">प्रिंट रिपोर्ट</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
  </div><p class="note">इसी अकाउंट से दूसरे डिवाइस पर लॉग इन करके सिंक किया हुआ हिसाब खोलें। पूरी डायरी की एक कॉपी के लिए बैकअप डाउनलोड करें।</p>
  <hr><button class="btn secondary" id="clearBtn">सारा डेटा मिटाएँ</button></section>
 </section>
@@ -1665,6 +1665,12 @@ function exportEntries(entries,includeLoans,format){
  }).join(',')).join('\n');
  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),includeLoans?'shaadi-hisaab-report.csv':'shaadi-filtered-report.csv');
 }
+$('shareReport').onclick=async()=>{
+ if(!Vivah.allow(window.vkContext,'exports'))return;
+ const sums={expense:0,borrow:0,repay:0};for(const row of filteredEntries())sums[row.type]+=Math.round(Number(row.amount)*100);
+ const summary=[window.vkContext?.settings?.brand||'Vivah Khata',Vivah.tr('खर्च','Expenses')+' '+fmt(sums.expense/100),Vivah.tr('उधार','Borrowed')+' '+fmt(sums.borrow/100),Vivah.tr('वापसी','Repayments')+' '+fmt(sums.repay/100)].join('\n');
+ try{if(window.DiaryAndroid)DiaryAndroid.shareSummary(summary);else if(navigator.share)await navigator.share({text:summary});else{await navigator.clipboard.writeText(summary);showToast(Vivah.tr('सारांश कॉपी हुआ।','Summary copied.'))}}catch(e){if(e.name!=='AbortError')showToast(Vivah.tr('सारांश साझा नहीं हुआ।','Sharing is unavailable.'))}
+};
 $('xlsxBtn').onclick=()=>exportEntries(db.entries,true,'xlsx');
 $('csvBtn').onclick=()=>exportEntries(db.entries,true);
 $('filteredCsv').onclick=()=>exportEntries(filteredEntries(),false);

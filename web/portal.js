@@ -45,8 +45,9 @@ window.Portal=(()=>{
     node.onsubmit=async event=>{event.preventDefault();if(action.disabled)return;action.disabled=true;msg.textContent=label('सेव हो रहा है…|Working…');
       try{
         const a=Object.fromEntries(new FormData(node));
-        if(fields.some(f=>f.type==='password')){request=id()}
-        else {const sig=JSON.stringify(a);if(sig!==signature){signature=sig;request=id()}}
+        const bytes=new TextEncoder().encode(JSON.stringify(a,(_,v)=>v instanceof File?[v.name,v.size,v.lastModified]:v));
+        const sig=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join(',');
+        if(sig!==signature){signature=sig;request=id()}
         await fn(a,request,node);msg.textContent=label('पूरा हुआ।|Done.');signature=null;request=null;
       }catch(e){msg.textContent=e.message;fail(e)}finally{action.disabled=false}
     };return node;

@@ -23,7 +23,7 @@
      const k=b.dataset.page;b.hidden=!allow(k)||s.navigation?.[k]===false;
      const caption=b.querySelector('span')||[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(caption && s.labels?.[k])caption.textContent=s.labels[k];
    }
-   for(const [selector,k] of [['#csvBtn,#xlsxBtn,#filteredCsv,#printBtn','exports'],['#backupBtn,#restoreBtn,#cloudLoad','backup'],['#expenseBill,#billHint','attachments']])for(const e of document.querySelectorAll(selector))e.hidden=!allow(k);
+   for(const [selector,k] of [['#csvBtn,#xlsxBtn,#filteredCsv,#printBtn,#shareReport','exports'],['#backupBtn,#restoreBtn,#cloudLoad','backup'],['#expenseBill,#billHint','attachments']])for(const e of document.querySelectorAll(selector))e.hidden=!allow(k);
    const append=(el,values)=>{for(const value of values||[])if(![...el.options].some(o=>o.value===value))el.add(new Option(value,value))};
    append(document.querySelector('#eCategory'),s.categories);
    for(const e of document.querySelectorAll('#rMethod,#cpMethod'))append(e,s.paymentMethods);

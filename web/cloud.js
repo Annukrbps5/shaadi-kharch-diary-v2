@@ -209,7 +209,7 @@ function validDiary(data) {
     clearAdmin();$('adminOpen').hidden=!ctx.staff;
     Vivah.saveSession(account);Vivah.apply(ctx.settings);window.applyDiarySettings(ctx);
     const next=sessionStorage.getItem('vivah.return');
-    if(['admin','account'].includes(next)){sessionStorage.removeItem('vivah.return');Vivah.protectedLink(next);return;}
+    if(['admin','account'].includes(next)){sessionStorage.removeItem('vivah.return');location.replace(next+'.html');return;}
     KEY=LEGACY_KEY+':'+account.user.id+(weddingId===account.user.id?'':':wedding:'+weddingId);
     const local = readDiary(KEY);
     ancestor = local ? readDiary(KEY+':synced') : null;
@@ -352,12 +352,8 @@ function validDiary(data) {
   const mobileAliasDomain='mobile.shaadi-kharch-diary-three.vercel.app';
 
   async function request(path, { method = 'GET', payload, prefer, imageFile, asBlob = false } = {}) {
-    if((path.startsWith('/rest/') || path.startsWith('/storage/')) && session?.refresh_token && Number(session.expires_at)*1000 < Date.now()+30000){
-      const refreshed=await request('/auth/v1/token?grant_type=refresh_token',{
-        method:'POST',payload:{refresh_token:session.refresh_token}
-      });
-      session=refreshed;
-      try { sessionStorage.setItem(sessionKey,JSON.stringify(refreshed)); } catch {}
+    if(session && (path.startsWith('/rest/') || path.startsWith('/storage/'))){
+      session=await Vivah.fresh(Vivah.getSession()||session);
     }
     const headers = { apikey: cfg.publishableKey };
     if (session) headers.Authorization = 'Bearer ' + session.access_token;
@@ -520,6 +516,15 @@ function validDiary(data) {
   };
   setMode(false,false);
   Vivah.api('/rest/v1/rpc/vk_public_settings',{},null).then(settings=>{window.vkPublic=settings;Vivah.apply(settings);$('accountToggle').hidden=settings.registration===false;}).catch(()=>{});
+  window.flushDiaryBeforeNavigation=async()=>{
+    if(!session)return false;
+    const baseline=ancestor||emptyDiary();
+    if(JSON.stringify(normalized(db))===JSON.stringify(normalized(baseline)))return true;
+    clearTimeout(syncTimer);
+    while(busy)await new Promise(resolve=>setTimeout(resolve,60));
+    busy=true;try{await syncDiary();return true}
+    catch(error){showToast(error.message);return false}finally{busy=false}
+  };
   window.scheduleDiarySync=scheduleSync;
   window.addEventListener('online',()=>scheduleSync(0));
   window.addEventListener('focus',()=>scheduleSync(0));

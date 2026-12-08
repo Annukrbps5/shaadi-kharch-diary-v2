@@ -11,12 +11,16 @@ window.Vivah = (() => {
   const tr=(hi,en)=>lang()==='en'?en:hi;
   const id=()=>crypto.randomUUID();
   let refresh;
+  async function fresh(session=getSession()){
+    if(session?.refresh_token && Number(session.expires_at)*1000<Date.now()+30000){
+      refresh ||= api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},null).then(s=>{saveSession(s);return s}).finally(()=>{refresh=null});
+      return refresh;
+    }
+    return session;
+  }
   async function api(path,body,session=getSession(),method=body===undefined?'GET':'POST'){
     if(!ready)throw Error(tr('इस टेस्ट साइट का डेटाबेस अभी जुड़ा नहीं है।','A test database has not been connected.'));
-    if(session?.refresh_token && Number(session.expires_at)*1000<Date.now()+30000 && !path.includes('grant_type=refresh_token')){
-      refresh ||= api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},null).then(s=>{saveSession(s);return s}).finally(()=>{refresh=null});
-      session=await refresh;
-    }
+    if(session)session=await fresh(session);
     const headers={apikey:cfg.publishableKey};
     if(session)headers.Authorization='Bearer '+session.access_token;
     if(body!==undefined)headers['Content-Type']='application/json';
@@ -51,14 +55,18 @@ window.Vivah = (() => {
     const mode=localStorage.getItem('vivah.theme') || settings.defaultTheme || 'system';
     const dark= mode==='dark'||(mode==='system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.lang=lang();
-    if(/^#[a-f0-9]{6}$/i.test(settings.accent||''))document.documentElement.style.setProperty('--vk-accent',settings.accent);
+    if(/^#[a-f0-9]{6}$/i.test(settings.accent||'')){
+      const style=document.documentElement.style;style.setProperty('--vk-accent',settings.accent);
+      const [r,g,b]=settings.accent.slice(1).match(/../g).map(h=>parseInt(h,16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+      style.setProperty('--vk-on-accent',.2126*r+.7152*g+.0722*b>.179?'#171117':'#ffffff');
+    }
     if(settings.brand){for(const e of document.querySelectorAll('[data-brand],.brandcopy h1,.wedding-cover h1'))e.textContent=settings.brand}
     if(/^data:image\/(png|jpeg|webp);base64,/i.test(settings.logo||''))for(const e of document.querySelectorAll('[data-logo],.brandmark img'))e.src=settings.logo;
     for(const e of document.querySelectorAll('[data-hi][data-en]'))e.textContent=tr(e.dataset.hi,e.dataset.en);
   }
-  function protectedLink(page){if(['admin','account'].includes(page))location.assign(page+'.html')}
+  async function protectedLink(page){if(!['admin','account'].includes(page))return;if(window.flushDiaryBeforeNavigation && !await window.flushDiaryBeforeNavigation())return;location.assign(page+'.html')}
   function login(page){sessionStorage.setItem('vivah.return',page);location.replace('index.html')}
   let errorSent=false;
   window.addEventListener('error',()=>{if(errorSent||!getSession())return;errorSent=true;rpc('report_error',{screen:document.body?.dataset.portal||'diary',kind:'render'}).catch(()=>{});setTimeout(()=>{errorSent=false},60000)});
-  return {ready,api,blob,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
+  return {ready,api,fresh,blob,rpc,connect,getSession,saveSession,activeWedding,wedding,allow,apply,protectedLink,login,lang,tr,id,sessionKey};
 })();
