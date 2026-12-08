@@ -122,6 +122,10 @@ begin
   end if;
  end if;
  case
+ when op='user_detail' then out_value=vk.user_detail(a);
+ when op='metric' then out_value=vk.metric(a);
+ when op='owner_export' then out_value=vk.owner_export();
+ when op='annotate_record' then out_value=vk.annotate(a);
  when op='identity_begin' then out_value=vk.identity_begin(a);
  when op in ('weddings','save_wedding') then out_value=vk.weddings_api(op,a);
  when op in ('gifts','add_gift') then out_value=vk.gifts_api(op,a);

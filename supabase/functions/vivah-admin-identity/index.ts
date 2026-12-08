@@ -38,6 +38,7 @@ Deno.serve(async req=>{
   if(requested.phone&&!requested.email&&(operation==='create'||String(intent.before?.email||'').endsWith('@mobile.shaadi-kharch-diary-three.vercel.app'))){
    payload.email='number-'+requested.phone.slice(1)+'@mobile.shaadi-kharch-diary-three.vercel.app';payload.email_confirm=true;
   }
+  if(operation==='create')payload.app_metadata={vivah_admin_job:a.id};
   const resp=await api('/auth/v1/admin/users'+(operation==='create'?'':'/'+a.target),service,service,payload,operation==='create'?'POST':'PUT');
   const result=await resp.json();
   const user=resp.ok?(result.id||result.user?.id):null;

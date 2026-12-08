@@ -9,7 +9,7 @@ mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 supabase migration new premium_platform >/dev/null
 migration=$(find supabase/migrations -name '*_premium_platform.sql')
-cat "$root"/supabase/upgrade/{schema,access,finance,operations,admin}.sql > "$migration"
+cat "$root"/supabase/upgrade/{schema,access,finance,operations,services,admin}.sql > "$migration"
 cp -R "$root/supabase/functions" supabase/
 cat >> supabase/config.toml <<'TOML'
 

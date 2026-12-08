@@ -4,5 +4,6 @@ begin;
 \ir access.sql
 \ir finance.sql
 \ir operations.sql
+\ir services.sql
 \ir admin.sql
 commit;
