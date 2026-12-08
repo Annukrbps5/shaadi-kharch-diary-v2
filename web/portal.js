@@ -112,6 +112,14 @@ window.Portal=(()=>{
       sheet.scrollIntoView({block:'start'});
     }))}
   }
+  async function recheck(){
+    if(!ctx||document.hidden)return;
+    try{const fresh=await V.rpc('context');
+      if(admin&&(!fresh.staff||JSON.stringify(fresh.permissions)!==JSON.stringify(ctx.permissions))){$('#workspace').replaceChildren();location.reload();return}
+      ctx=fresh;
+    }catch(e){if(e.status===401||e.status===403){$('#workspace').replaceChildren();sessionStorage.removeItem(V.sessionKey);V.login(admin?'admin':'account')}}
+  }
+  document.addEventListener('visibilitychange',recheck);setInterval(recheck,45000);
   return {V,label,el,$,feedback,fail,button,amount,date,today,id,paise,perm,allowed,section,card,fold,text,row,empty,field,reason,form,write,open,nav,begin,options,api,tickets,invoices,
-    ctx:()=>ctx,current:()=>current,refresh:()=>open(current)};
+    ctx:()=>ctx,current:()=>current,refresh:async()=>{ctx=await V.rpc('context');V.apply(ctx.settings);nav();return open(current)}};
 })();

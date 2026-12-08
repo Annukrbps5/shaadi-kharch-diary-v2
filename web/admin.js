@@ -99,16 +99,35 @@
    const fields=[field('brand','ऐप नाम|App name','text',d.brand),field('accent','मुख्य रंग|Accent colour','color',d.accent),optional('logo','नया लोगो (PNG/JPG/WebP)|New logo (PNG/JPG/WebP)','file'),choice('defaultTheme','डिफ़ॉल्ट थीम|Default theme',['light','dark','system'],d.defaultTheme),choice('registration','नया पंजीकरण|Registration',yesNo,String(d.registration)),choice('maintenance','मेंटेनेंस|Maintenance',yesNo,String(d.maintenance)),optional('banner','डायरी बैनर|Diary banner','textarea',d.banner)];
    for(const [k,t] of [['categories','खर्च श्रेणियाँ|Expense categories'],['paymentMethods','भुगतान माध्यम|Payment methods']])fields.push(optional(k,t+' (one per line)','textarea',(d[k]||[]).join('\n')));
    for(const [k,t] of [['terms','शर्तें|Terms'],['privacy','गोपनीयता|Privacy'],['faq','प्रश्न और उत्तर|FAQ'],['support','सहायता विवरण|Support information']])fields.push(optional(k,t,'textarea',d[k]));
-   for(const k of ['navigation','labels','templates','modules'])fields.push(field(k,k+' (JSON)','textarea',json(d[k])));
-   fields.push(choice('loginEnabled','डायरी लॉगिन|Diary login',yesNo,String(d.loginEnabled!==false)),field('dashboard','होम कार्ड दृश्यता (JSON)|Home card visibility (JSON)','textarea',json(d.dashboard)),field('subcategories','उपश्रेणियाँ (JSON)|Subcategories (JSON)','textarea',json(d.subcategories)),field('backupHours','बैकअप अंतराल (घंटे)|Backup interval (hours)','number',d.backupHours||24),...ruleFields(d.rules),reason());
+   const homeCards=['shortcuts','totals','wallet','budget','calendar','vendors','expenses','lenders','loans','recent'];
+   for(const mod of modules){fields.push(choice('module_'+mod,mod,yesNo,String(d.modules?.[mod]!==false)))}
+   const navModules=['overview','borrow','expense','loan','repay'];
+   for(const mod of navModules){fields.push(choice('nav_'+mod,mod,yesNo,String(d.navigation?.[mod]!==false)),optional('label_'+mod,mod,'text',d.labels?.[mod]||''))}
+   for(const home of homeCards)fields.push(choice('home_'+home,home,yesNo,String(d.dashboard?.[home]!==false)));
+   fields.push(choice('loginEnabled','डायरी लॉगिन|Diary login',yesNo,String(d.loginEnabled!==false)),field('backupHours','बैकअप अंतराल (घंटे)|Backup interval (hours)','number',d.backupHours||24),...ruleFields(d.rules),reason());
    const node=form(root,'ड्राफ्ट बदलें|Edit draft',fields,async(a,key)=>{const settings={...d};
      for(const k of ['brand','accent','defaultTheme','banner','terms','privacy','faq','support'])settings[k]=a[k];
      for(const k of ['registration','maintenance'])settings[k]=a[k]==='true';
      for(const k of ['categories','paymentMethods'])settings[k]=a[k].split('\n').map(x=>x.trim()).filter(Boolean);
-     for(const k of ['navigation','labels','templates','modules'])settings[k]=JSON.parse(a[k]);
+     settings.modules={...d.modules};settings.navigation={...d.navigation};settings.labels={...d.labels};settings.dashboard={...d.dashboard};
+     for(const mod of modules)settings.modules[mod]=a['module_'+mod]==='true';
+     for(const mod of navModules){settings.navigation[mod]=a['nav_'+mod]==='true';settings.labels[mod]=a['label_'+mod]}
+     for(const home of homeCards)settings.dashboard[home]=a['home_'+home]==='true';
      if(a.logo?.size){if(a.logo.size>90000)throw Error('Logo must be under 90 KB');settings.logo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.logo)})}
-     settings.loginEnabled=a.loginEnabled==='true';settings.dashboard=JSON.parse(a.dashboard);settings.subcategories=JSON.parse(a.subcategories);settings.backupHours=Number(a.backupHours);settings.rules=rules(a);await write('save_draft',{revision:c.revision,settings,reason:a.reason},key);await refresh();
+     settings.loginEnabled=a.loginEnabled==='true';settings.backupHours=Number(a.backupHours);settings.rules=rules(a);await write('save_draft',{revision:c.revision,settings,reason:a.reason},key);await refresh();
    },'ड्राफ्ट सेव करें|Save draft');
+   function group(title,keys){const labels=keys.map(k=>node.elements[k]?.closest('label')).filter(Boolean);if(!labels.length)return;
+     const details=P.el('details',undefined,'vk-form-group'),inner=P.el('div',undefined,'vk-form');labels[0].before(details);details.append(P.el('summary',label(title)),inner);inner.append(...labels);}
+   group('होम पर दिखने वाले कार्ड|Home dashboard cards',homeCards.map(k=>'home_'+k));
+   group('नेविगेशन और नाम|Navigation & labels',navModules.flatMap(k=>['nav_'+k,'label_'+k]));
+   group('पूरे ऐप की सुविधाएँ|Global module availability',modules.map(k=>'module_'+k));
+   group('डिफ़ॉल्ट सुविधाएँ और सीमाएँ|Default entitlements & limits',[...modules,'transactions','devices','storage_mb','weddings_limit']);
+   group('नीतियाँ और सहायता|Policies & support',['terms','privacy','faq','support']);
+   const updateList=(key,name,value,remove,why,req)=>{const map={...d[key]};if(remove)delete map[name];else map[name]=value;return write('save_draft',{revision:c.revision,settings:{...d,[key]:map},reason:why},req).then(refresh)};
+   form(root,'सूचना टेम्पलेट बनाएं या बदलें|Add or edit notification template',[field('name','टेम्पलेट नाम|Template name'),optional('body','संदेश|Message','textarea'),choice('mode','काम|Action',[['save','सेव|Save'],['remove','हटाएँ|Remove']],'save'),reason()],async(a,key)=>{if(a.mode==='save'&&!a.body.trim())throw Error(label('संदेश भरें।|Enter a message.'));await updateList('templates',a.name,a.body,a.mode==='remove',a.reason,key)});
+   form(root,'कैटेगरी की उपश्रेणियाँ|Category subcategories',[field('name','मुख्य कैटेगरी|Parent category'),optional('items','हर लाइन में एक उपश्रेणी|One subcategory per line','textarea'),reason()],async(a,key)=>{const items=a.items.split('\n').map(v=>v.trim()).filter(Boolean);await updateList('subcategories',a.name,items,!items.length,a.reason,key)});
+   for(const [name,v] of Object.entries(d.templates||{}))row(root,name,v);
+   for(const [name,v] of Object.entries(d.subcategories||{}))row(root,name,v.join(' · '));
    node.oninput=()=>{previewName.textContent=node.elements.brand.value;previewBanner.textContent=node.elements.banner.value;preview.style.borderInlineStart='8px solid '+node.elements.accent.value};
    form(root,'सेव किया ड्राफ्ट प्रकाशित करें|Publish saved draft',[reason()],async(a,key)=>{await write('publish_config',{...a,revision:c.revision},key);await refresh()});
    const prior=c.versions.filter(v=>v.id!==c.live);if(prior.length)form(root,'पिछले संस्करण पर लौटें|Roll back configuration',[choice('id','संस्करण|Version',prior.map(v=>[String(v.id),'#'+v.id+' · '+date(v.created_at)]),String(prior[0].id)),reason()],async(a,key)=>{await write('rollback_config',{...a,revision:c.revision},key);await refresh()});

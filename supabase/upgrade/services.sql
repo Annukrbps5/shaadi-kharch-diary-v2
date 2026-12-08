@@ -104,8 +104,8 @@ begin
  exception when others then
   if not exists(select 1 from vk.jobs where job='scheduled backups and reminders' and error is not null) then
    insert into vk.messages(id,audience,target,kind,title,body)
-    select gen_random_uuid(),'user',s.user_id,'maintenance','Backup job needs attention','Open System health and review the last backup run.'
-    from vk.staff s join vk.roles r on r.code=s.role_code where '*'=any(r.permissions) or 'health.read'=any(r.permissions);
+    select gen_random_uuid(),'user',stf.user_id,'maintenance','Backup job needs attention','Open System health and review the last backup run.'
+    from vk.staff stf join vk.roles r on r.code=stf.role_code where '*'=any(r.permissions) or 'health.read'=any(r.permissions);
   end if;
   update vk.jobs set error=sqlstate||' '||left(sqlerrm,300) where job='scheduled backups and reminders';
  end;
