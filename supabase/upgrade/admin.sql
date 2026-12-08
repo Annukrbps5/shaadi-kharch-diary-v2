@@ -122,6 +122,9 @@ begin
   end if;
  end if;
  case
+ when op='security_report' then out_value=vk.security_report();
+ when op='review_extras' then out_value=vk.review_extras(a);
+ when op in ('correct_wedding','correct_gift','cancel_gift','restore_gift') then out_value=vk.correct_extra(op,a);
  when op='user_detail' then out_value=vk.user_detail(a);
  when op='metric' then out_value=vk.metric(a);
  when op='owner_export' then out_value=vk.owner_export();

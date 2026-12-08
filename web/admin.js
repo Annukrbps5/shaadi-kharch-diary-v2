@@ -61,7 +61,14 @@
    const box=card(root,'निजी डायरी की समीक्षा|Private ledger review');
    form(box,null,[field('owner','खाते की ID|Account ID','text',target?.id||''),optional('wedding','शादी की ID (मुख्य डायरी के लिए खाली)|Wedding ID (blank for default)'),reason()],async a=>{
      const scope={owner:a.owner,wedding:a.wedding||a.owner,reason:a.reason};const out=await api('diary_review',scope);
-     root.querySelector('.vk-ledger')?.remove();const ledger=card(root,'रिकॉर्ड|Records','vk-card vk-stack vk-ledger');if(!out?.payload){text(ledger,label('इस डायरी में कोई रिकॉर्ड नहीं है।|This ledger is empty.'));return}
+     root.querySelector('.vk-ledger')?.remove();const ledger=card(root,'रिकॉर्ड|Records','vk-card vk-stack vk-ledger');const extras=await api('review_extras',scope);
+     if(perm('finance.correct'))form(ledger,'शादी प्रोफ़ाइल में सुधार|Correct wedding profile',[field('name','नाम|Name','text',extras.wedding?.name||''),optional('date','तारीख|Date','date',extras.wedding?.event_date),reason()],async(b,key)=>{await write('correct_wedding',{...scope,...b,expected:extras.wedding},key);await refresh()});
+     for(const g of extras.gifts){row(ledger,g.guest,amount(g.amount)+' · '+g.event_date+(g.voided?' · Cancelled':''));
+       if(perm('finance.correct')){
+         if(!g.voided)form(ledger,'शगुन सुधारें|Correct gift',[field('guest','व्यक्ति|Guest','text',g.guest),field('amount','रकम (₹)|Amount (₹)','money',g.amount/100),optional('item','उपहार|Gift','text',g.item),choice('direction','दिशा|Direction',['received','given'],g.direction),field('date','तारीख|Date','date',g.event_date),reason()],async(b,key)=>{await write('correct_gift',{...scope,...b,id:g.id,expected:g,paise:P.paise(b.amount)},key);await refresh()});
+         form(ledger,g.voided?'शगुन बहाल करें|Restore gift':'शगुन रद्द करें|Cancel gift',[reason()],async(b,key)=>{await write(g.voided?'restore_gift':'cancel_gift',{...scope,...b,id:g.id,expected:g},key);await refresh()});
+       }}
+     if(!out?.payload){text(ledger,label('इस डायरी में कोई लेनदेन नहीं है।|This ledger has no transactions.'));return}
      const change=async(op,fields,key)=>{await write(op,{...scope,stamp:out.stamp,...fields},key);await refresh()};
      for(const e of out.payload.entries||[]){row(ledger,e.payee||e.category||e.type,e.date+' · '+amount(Math.round(Number(e.amount)*100))+' · '+(e.note||''));
        if(perm('finance.correct')){const linked=e.type!=='expense'||e.walletPayer||e.loanId||e.settlementOf||e.lastSettlementId||Number(e.pendingAmount)>0||(out.payload.entries||[]).some(t=>t.settlementOf===e.id);
@@ -92,14 +99,14 @@
    for(const [k,t] of [['categories','खर्च श्रेणियाँ|Expense categories'],['paymentMethods','भुगतान माध्यम|Payment methods']])fields.push(optional(k,t+' (one per line)','textarea',(d[k]||[]).join('\n')));
    for(const [k,t] of [['terms','शर्तें|Terms'],['privacy','गोपनीयता|Privacy'],['faq','प्रश्न और उत्तर|FAQ'],['support','सहायता विवरण|Support information']])fields.push(optional(k,t,'textarea',d[k]));
    for(const k of ['navigation','labels','templates','modules'])fields.push(field(k,k+' (JSON)','textarea',json(d[k])));
-   fields.push(field('backupHours','बैकअप अंतराल (घंटे)|Backup interval (hours)','number',d.backupHours||24),...ruleFields(d.rules),reason());
+   fields.push(choice('loginEnabled','डायरी लॉगिन|Diary login',yesNo,String(d.loginEnabled!==false)),field('dashboard','होम कार्ड दृश्यता (JSON)|Home card visibility (JSON)','textarea',json(d.dashboard)),field('subcategories','उपश्रेणियाँ (JSON)|Subcategories (JSON)','textarea',json(d.subcategories)),field('backupHours','बैकअप अंतराल (घंटे)|Backup interval (hours)','number',d.backupHours||24),...ruleFields(d.rules),reason());
    const node=form(root,'ड्राफ्ट बदलें|Edit draft',fields,async(a,key)=>{const settings={...d};
      for(const k of ['brand','accent','defaultTheme','banner','terms','privacy','faq','support'])settings[k]=a[k];
      for(const k of ['registration','maintenance'])settings[k]=a[k]==='true';
      for(const k of ['categories','paymentMethods'])settings[k]=a[k].split('\n').map(x=>x.trim()).filter(Boolean);
      for(const k of ['navigation','labels','templates','modules'])settings[k]=JSON.parse(a[k]);
      if(a.logo?.size){if(a.logo.size>90000)throw Error('Logo must be under 90 KB');settings.logo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.logo)})}
-     settings.backupHours=Number(a.backupHours);settings.rules=rules(a);await write('save_draft',{revision:c.revision,settings,reason:a.reason},key);await refresh();
+     settings.loginEnabled=a.loginEnabled==='true';settings.dashboard=JSON.parse(a.dashboard);settings.subcategories=JSON.parse(a.subcategories);settings.backupHours=Number(a.backupHours);settings.rules=rules(a);await write('save_draft',{revision:c.revision,settings,reason:a.reason},key);await refresh();
    },'ड्राफ्ट सेव करें|Save draft');
    node.oninput=()=>{previewName.textContent=node.elements.brand.value;previewBanner.textContent=node.elements.banner.value;preview.style.borderInlineStart='8px solid '+node.elements.accent.value};
    form(root,'सेव किया ड्राफ्ट प्रकाशित करें|Publish saved draft',[reason()],async(a,key)=>{await write('publish_config',{...a,revision:c.revision},key);await refresh()});
@@ -121,6 +128,11 @@
    for(const j of h.jobs)row(box,j.job,j.error||date(j.last_success));if(h.issues)for(const issue of h.issues)row(box,issue.label,String(issue.value));
    root.append(button('फिर जाँचें|Check again',refresh));
  },has('health.read'));
+ section('security','लॉगिन और सुरक्षा|Login & security',async root=>{
+   const r=await api('security_report');const box=card(root,'पिछले 24 घंटे|Last 24 hours');row(box,label('असफल लॉगिन|Failed sign-ins'),String(r.failed_24h));row(box,label('रद्द सत्र|Revoked sessions'),String(r.revoked_24h));
+   for(const j of r.identity_jobs)row(root,j.operation+' · '+j.id,'Identity reconciliation · '+date(j.created_at));
+   for(const e of r.events)row(root,e.success?label('लॉगिन सफल|Successful login'):label('लॉगिन असफल|Failed login'),[e.channel,e.owner,date(e.at)].filter(Boolean).join(' · '));
+ },has('audit.read'));
  section('audit','बदलाव का इतिहास|Audit history',async root=>{
    let cursor=0;const more=button('और देखें|More',load);root.append(more);async function load(){const items=await api('audit',{offset:cursor});if(!cursor)empty(root,items);for(const r of items){const d=P.fold(root,r.action+' · '+date(r.at));text(d,r.reason);text(d,[r.actor,r.subject].filter(Boolean).join(' → '));d.append(P.el('pre',json({before:r.before_value,after:r.after_value})))}cursor+=items.length;more.hidden=items.length<50}await load();
  },has('audit.read'));

@@ -72,11 +72,19 @@ begin
  if op='save_draft' then
   d=a->'settings';
   if jsonb_typeof(d) is distinct from 'object' or length(d::text)>160000 or
-   d-array['brand','accent','logo','defaultTheme','registration','maintenance','modules','rules','categories','paymentMethods','navigation','labels','banner','terms','privacy','faq','support','templates','backupHours'] <> '{}' or
+   d-array['brand','accent','logo','defaultTheme','registration','maintenance','modules','rules','categories','paymentMethods','navigation','labels','banner','terms','privacy','faq','support','templates','backupHours','loginEnabled','dashboard','subcategories'] <> '{}' or
    coalesce(length(trim(d->>'brand')),0) not between 1 and 64 or coalesce(d->>'accent','') !~ '^#[A-Fa-f0-9]{6}$'
    or coalesce(d->>'defaultTheme','') not in ('system','light','dark') then raise exception 'Invalid branding settings';end if;
   if coalesce(d->>'logo','')<>'' and (d->>'logo') !~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$' then raise exception 'Use an embedded PNG, JPEG or WebP logo';end if;
   foreach k in array array['registration','maintenance'] loop if jsonb_typeof(d->k) is distinct from 'boolean' then raise exception 'Invalid switch';end if;end loop;
+  if d?'loginEnabled' and jsonb_typeof(d->'loginEnabled')<>'boolean' then raise exception 'Invalid login setting';end if;
+  foreach k in array array['dashboard','subcategories'] loop
+   if d?k and jsonb_typeof(d->k)<>'object' then raise exception 'Invalid configuration group';end if;
+   for elem in select value from jsonb_each(coalesce(d->k,'{}')) loop
+    if k='dashboard' and jsonb_typeof(elem)<>'boolean' then raise exception 'Dashboard visibility must be boolean';end if;
+    if k='subcategories' and (jsonb_typeof(elem)<>'array' or exists(select 1 from jsonb_array_elements(elem) v where jsonb_typeof(v)<>'string')) then raise exception 'Expected subcategory names';end if;
+   end loop;
+  end loop;
   if d?'backupHours' and (coalesce(d->>'backupHours','') !~ '^[0-9]{1,3}$' or (d->>'backupHours')::int not between 1 and 168) then raise exception 'Backup interval must be 1–168 hours';end if;
   perform vk.validate_rules(coalesce(d->'rules','{}'));
   foreach k in array array['modules','navigation','labels','templates'] loop
@@ -103,7 +111,7 @@ declare who uuid=auth.uid(); target uuid; staff boolean=coalesce((a->>'console')
  inv vk.invoices; paid bigint; amount bigint; disc bigint; result jsonb;coupon vk.coupons; iid uuid=(a->>'invoice')::uuid;
 begin
  if op in ('plans','invoices','invoice_detail','subscription') then
-  if staff then perform vk.require_perm('billing.manage');else perform vk.own_module('billing');end if;
+  if staff then perform vk.require_perm('billing.manage');perform vk.log('billing.view.'||op,(a->>'owner')::uuid,'Administrative billing workspace access',null,jsonb_build_object('invoice',iid));else perform vk.own_module('billing');end if;
   target=case when staff then (a->>'owner')::uuid else who end;
   if op='plans' then select coalesce(jsonb_agg(to_jsonb(q) order by price_paise),'[]') into result from (select * from vk.plans where offered or staff)q;
   elsif op='subscription' then select to_jsonb(t)||jsonb_build_object('effective',vk.active_plan(target)) into result from vk.subscriptions t where user_id=target;

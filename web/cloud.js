@@ -482,17 +482,7 @@ function validDiary(data) {
         if(!account.access_token) throw new Error('अकाउंट सक्रिय नहीं हुआ। Supabase में email/phone confirmation बंद होना चाहिए।');
         await start(account);
       }else{
-        if(email){
-          await start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:credentials}));
-        }else{
-          try {
-            await start(await request('/functions/v1/vivah-mobile-login',{method:'POST',payload:{phone:phoneNumber,password:password.value}}));
-          } catch (error) {
-            // Backward compatibility for mobile accounts created before phone linking.
-            if(error.message!=='मोबाइल नंबर या ईमेल और पासवर्ड जाँचें।') throw error;
-            await start(await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:legacyEmail,password:password.value}}));
-          }
-        }
+        await start(await request('/functions/v1/vivah-mobile-login',{method:'POST',payload:email?credentials:{phone:phoneNumber,password:password.value}}));
       }
       form.reset();
       revealPassword(false);

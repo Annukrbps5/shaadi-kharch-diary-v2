@@ -15,6 +15,7 @@ create function vk.session_valid() returns boolean language sql stable security 
  and not exists(select 1 from vk.session_blocks b where b.session_id=s.id))
  and not exists(select 1 from vk.accounts where user_id=auth.uid() and status<>'active')
  and not exists(select 1 from auth.users where id=auth.uid() and banned_until>now())
+ and (coalesce((vk.live_settings()->>'loginEnabled')::boolean,true) or exists(select 1 from vk.staff where user_id=auth.uid()))
 $$;
 create function vk.active() returns boolean language sql stable security definer set search_path='' as $$
  select vk.session_valid() and ((vk.rules(auth.uid())->>'devices') is null or exists(select 1 from vk.bindings b where b.owner=auth.uid() and b.session_id=(auth.jwt()->>'session_id')::uuid))

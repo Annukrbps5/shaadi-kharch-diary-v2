@@ -26,6 +26,10 @@
    const append=(el,values)=>{for(const value of values||[])if(![...el.options].some(o=>o.value===value))el.add(new Option(value,value))};
    append(document.querySelector('#eCategory'),s.categories);
    for(const e of document.querySelectorAll('#rMethod,#cpMethod'))append(e,s.paymentMethods);
+   const home=document.getElementById('overview'),blocks=['shortcuts','totals','wallet','budget','calendar','vendors','expenses','lenders','loans','recent'];
+   for(const [ix,block] of [...home.children].filter(n=>n.matches('section,.stats')).entries())if(blocks[ix])block.hidden=s.dashboard?.[blocks[ix]]===false;
+   const category=document.getElementById('eCategory');
+   for(const [group,items] of Object.entries(s.subcategories||{}))if(Array.isArray(items))append(category,items.map(n=>group+' / '+n));
    if(s.banner){let b=document.querySelector('.vk-banner');if(!b){b=document.createElement('p');b.className='vk-banner';document.querySelector('#overview')?.prepend(b)}b.textContent=s.banner}
  };
 })();

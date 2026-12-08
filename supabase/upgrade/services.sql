@@ -108,3 +108,49 @@ do $$begin
   perform cron.schedule('vivah-diary-maintenance','12 * * * *','select vk.run_maintenance()');
  end if;
 end $$;
+
+create table vk.login_events(id bigint generated always as identity primary key,owner uuid references auth.users on delete set null,
+ channel text not null check(channel in ('mobile','email')),success boolean not null,at timestamptz not null default clock_timestamp());
+create index on vk.login_events(at desc);
+create function vk.record_login(who uuid,channel_name text,ok boolean) returns void language sql security definer set search_path='' as $$
+ insert into vk.login_events(owner,channel,success) values(who,channel_name,ok)
+$$;
+create function public.vk_record_login(who uuid,channel_name text,ok boolean) returns void language sql security invoker set search_path='' as $$select vk.record_login(who,channel_name,ok)$$;
+revoke all on function public.vk_record_login(uuid,text,boolean) from public,anon,authenticated;
+grant execute on function public.vk_record_login(uuid,text,boolean),vk.record_login(uuid,text,boolean) to service_role;
+create function vk.security_report() returns jsonb language plpgsql stable set search_path='' as $$
+begin perform vk.require_perm('audit.read');
+ return jsonb_build_object('events',(select coalesce(jsonb_agg(to_jsonb(x)),'[]') from (select owner,channel,success,at from vk.login_events order by id desc limit 100)x),
+ 'failed_24h',(select count(*) from vk.login_events where not success and at>=now()-interval '24 hours'),
+ 'revoked_24h',(select count(*) from vk.session_blocks where at>=now()-interval '24 hours'),
+ 'identity_jobs',(select coalesce(jsonb_agg(to_jsonb(x)),'[]') from (select id,operation,target,created_at from vk.identity_jobs where completed_at is null order by created_at desc limit 50)x));
+end $$;
+create function vk.review_extras(a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare who uuid=(a->>'owner')::uuid; w uuid=coalesce((a->>'wedding')::uuid,who);
+begin
+ perform vk.require_perm('finance.read');if not vk.owns_wedding(who,w) then raise insufficient_privilege;end if;
+ perform vk.log('review.wedding_and_gifts',who,a->>'reason',null,jsonb_build_object('wedding',w));
+ return jsonb_build_object('wedding',(select to_jsonb(t) from vk.weddings t where owner=who and id=w),
+ 'gifts',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from(select * from vk.gifts where owner=who and wedding_id=w order by event_date desc,id limit 100 offset greatest(0,coalesce((a->>'offset')::int,0)))t));
+end $$;
+create function vk.correct_extra(op text,a jsonb) returns jsonb language plpgsql set search_path='' as $$
+declare who uuid=(a->>'owner')::uuid; w uuid=coalesce((a->>'wedding')::uuid,who);oldrow jsonb;newrow jsonb;why text=vk.reason(a->>'reason');
+begin
+ perform vk.require_perm('finance.correct');if not vk.owns_wedding(who,w) then raise insufficient_privilege;end if;
+ if op='correct_wedding' then
+  select to_jsonb(x) into oldrow from vk.weddings x where id=w and owner=who for update;
+  if oldrow is distinct from nullif(a->'expected','null'::jsonb) then raise exception 'Wedding changed. Reload';end if;
+  insert into vk.weddings as x(id,owner,name,event_date) values(w,who,a->>'name',nullif(a->>'date','')::date)
+   on conflict(id) do update set name=excluded.name,event_date=excluded.event_date where x.owner=who returning to_jsonb(x) into strict newrow;
+ else
+  select to_jsonb(g) into strict oldrow from vk.gifts g where id=(a->>'id')::uuid and owner=who and wedding_id=w for update;
+  if oldrow is distinct from a->'expected' then raise exception 'Gift changed. Reload';end if;
+  if op='correct_gift' then
+   update vk.gifts g set guest=a->>'guest',item=a->>'item',direction=a->>'direction',amount=(a->>'paise')::bigint,event_date=(a->>'date')::date
+   where g.id=(a->>'id')::uuid and not g.voided returning to_jsonb(g) into strict newrow;
+  else update vk.gifts g set voided=(op='cancel_gift') where g.id=(a->>'id')::uuid and g.voided is distinct from (op='cancel_gift') returning to_jsonb(g) into strict newrow;end if;
+ end if;
+ perform vk.log(op,who,why,oldrow,newrow);
+ insert into vk.messages(id,audience,target,kind,title,body) values(gen_random_uuid(),'user',who,'correction','शादी के रिकॉर्ड में बदलाव',why);
+ return newrow;
+end $$;

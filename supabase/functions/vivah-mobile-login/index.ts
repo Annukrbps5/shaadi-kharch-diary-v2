@@ -51,36 +51,32 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json();
     const phone = normalizePhone(body?.phone);
+    const email = typeof body?.email==="string" ? body.email.trim().toLowerCase() : "";
     const password = body?.password;
-    if (!phone || typeof password !== "string" || password.length < 1 || password.length > 128) {
+    if ((!phone && (!email || email.length>254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) ||
+        (phone && email) || typeof password !== "string" || password.length < 1 || password.length > 128) {
       return reply(origin, { code: "invalid_credentials" }, 400);
     }
-
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-    const { data: mapping, error: lookupError } = await admin
-      .from("vivah_mobile_login_map")
-      .select("email")
-      .eq("phone", phone)
-      .maybeSingle();
-
-    if (lookupError) {
-      return reply(origin, { code: "temporarily_unavailable" }, 503);
+    const admin = createClient(supabaseUrl, serviceRoleKey, {auth:{persistSession:false,autoRefreshToken:false}});
+    let accountEmail=email;
+    if(phone){
+      const {data:mapping,error}=await admin.from("vivah_mobile_login_map").select("email").eq("phone",phone).maybeSingle();
+      if(error)return reply(origin,{code:"temporarily_unavailable"},503);
+      accountEmail=mapping?.email || "number-"+phone.slice(1)+"@mobile.shaadi-kharch-diary-three.vercel.app";
     }
-    if (!mapping?.email) {
-      return reply(origin, { code: "invalid_credentials" }, 401);
-    }
-
     const authResponse = await fetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { "apikey": anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: mapping.email, password })
+      method:"POST",headers:{apikey:anonKey,"Content-Type":"application/json"},body:JSON.stringify({email:accountEmail,password})
     });
-    if (!authResponse.ok) {
-      return reply(origin, { code: "invalid_credentials" }, 401);
+    const record=(who:string|null,ok:boolean)=>admin.rpc("vk_record_login",{who,channel_name:phone?"mobile":"email",ok});
+    if(!authResponse.ok){
+      const code=authResponse.status;
+      if(code===429)return reply(origin,{code:"over_request_rate_limit"},429);
+      if(code>=500)return reply(origin,{code:"temporarily_unavailable"},503);
+      await record(null,false);
+      return reply(origin,{code:"invalid_credentials"},401);
     }
     const session = await authResponse.json();
+    await record(session.user.id,true);
     return reply(origin, session, 200);
   } catch {
     return reply(origin, { code: "temporarily_unavailable" }, 503);
